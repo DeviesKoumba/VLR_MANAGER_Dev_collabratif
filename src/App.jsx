@@ -2126,9 +2126,6 @@ export default function App() {
       PushNotifications.addListener('registration', async (token) => {
         await supabase.from('profiles').update({ push_token: token.value }).eq('id', userId);
       });
-      PushNotifications.addListener('pushNotificationReceived', (notification) => {
-        addToast(`📢 ${notification.title || 'Message'}: ${notification.body}`);
-      });
     }
   };
 
