@@ -6,5 +6,9 @@
     "backend",
     "db",
     "packages/*"
-  ]
+  ],
+  "scripts": {
+    "dev": "npm run dev -w frontend",
+    "build": "npm run build -w frontend"
+  }
 }
