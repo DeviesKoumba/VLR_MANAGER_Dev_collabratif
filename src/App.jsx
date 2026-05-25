@@ -719,7 +719,7 @@ const OfferingForm = ({ user, onAdd, offerings, isAdding, activeCats }) => {
         </Card>
         <Card>
           <h3>Vos saisies de la semaine</h3>
-          {offerings.filter((o) => o.userId === user.id && o.semaine === WK && !o.isGroupe).map((o) => (
+          {offerings.filter((o) => o.userId === user.id && o.semaine === WK && !o.isGroupe && !o.user_archived).map((o) => (
             <div key={o.id} style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: `1px solid ${C.border}` }}>
               <span>{o.jour} - {o.type}</span><strong>{fmtM(o.montant)}</strong>
             </div>
