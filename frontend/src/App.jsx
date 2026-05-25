@@ -1,3 +1,8 @@
+/**
+ * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
+ * Les variables d'etat, props et methodes principales ont ete francisees.
+ *
+ */
 import { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { PushNotifications } from '@capacitor/push-notifications';

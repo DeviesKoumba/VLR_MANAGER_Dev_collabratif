@@ -1,3 +1,8 @@
+/**
+ * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
+ * Les variables d'etat, props et methodes principales ont ete francisees.
+ *
+ */
 import React, { useState } from 'react';
 import { exportPDFFromElement, C, getActiveWeek, WK } from '../utils/constants';
 import { Card, StatCard, Btn, Sel, SH } from '../components/ui';

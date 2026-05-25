@@ -1,3 +1,8 @@
+/**
+ * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
+ * Les variables d'etat, props et methodes principales ont ete francisees.
+ *
+ */
 import React, { useEffect } from 'react';
 import { C, Icon, ADMIN_ROLES } from '../utils/constants';
 import { Card, Btn, SH } from '../components/ui';
