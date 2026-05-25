@@ -2266,12 +2266,18 @@ export default function App() {
       }
     };
 
-    const channelName = `global-data-${user.id}-${Date.now()}`;
-    const subscription = supabase
-      .channel(channelName)
+    const channelName1 = `global-data-1-${user.id}-${Date.now()}`;
+    const channelName2 = `global-data-2-${user.id}-${Date.now()}`;
+
+    const sub1 = supabase
+      .channel(channelName1)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifs' }, (p) => handleRealtime(p, setNotifs))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'offerings' }, (p) => handleRealtime(p, setOfferings))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'evang' }, (p) => handleRealtime(p, setEvang))
+      .subscribe();
+
+    const sub2 = supabase
+      .channel(channelName2)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, (p) => handleRealtime(p, setMembers))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'group_reports' }, (p) => handleRealtime(p, setGroupReports))
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'archives' }, (payload) => {
@@ -2283,7 +2289,10 @@ export default function App() {
         }
       });
 
-    return () => { supabase.removeChannel(subscription); };
+    return () => { 
+      supabase.removeChannel(sub1);
+      supabase.removeChannel(sub2);
+    };
   }, [user]);
 
 
