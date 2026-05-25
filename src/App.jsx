@@ -2175,6 +2175,9 @@ export default function App() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'evang' }, (p) => handleRealtime(p, setEvang))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, (p) => handleRealtime(p, setMembers))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'group_reports' }, (p) => handleRealtime(p, setGroupReports))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'archives' }, (payload) => {
+        if (payload.new) setArchives(prev => prev.some(a => a.id === payload.new.id) ? prev : [payload.new, ...prev]);
+      })
       .subscribe((status) => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
           console.warn('Realtime hors-ligne');
@@ -2212,7 +2215,7 @@ export default function App() {
       }
       setDataLoading(true);
       try {
-        const [offRes, evangRes, memRes, notifRes, catRes, grRes] = await Promise.all([
+        const [offRes, evangRes, memRes, notifRes, catRes, grRes, archRes] = await Promise.all([
           supabase.from("offerings").select("*").eq("qg", user.qg).order("id", { ascending: false }),
           supabase.from("evang").select("*").eq("qg", user.qg).order("id", { ascending: false }),
           supabase.from("members").select("*").eq("qg", user.qg).order("id", { ascending: false }),
@@ -2220,13 +2223,17 @@ export default function App() {
             ? supabase.from("notifs").select("*").eq("userId", user.id).order("id", { ascending: false })
             : supabase.from("notifs").select("*").eq("qg", user.qg).or(`userId.eq.${user.id},userId.eq.all`).order("id", { ascending: false }).limit(50),
           supabase.from("active_categories").select("*").eq("qg", user.qg).order("id", { ascending: true }),
-          supabase.from("group_reports").select("*").eq("qg", user.qg).order("id", { ascending: false })
+          supabase.from("group_reports").select("*").eq("qg", user.qg).order("id", { ascending: false }),
+          user.role === "super_admin"
+            ? supabase.from("archives").select("*").order("id", { ascending: false })
+            : supabase.from("archives").select("*").eq("qg", user.qg).order("id", { ascending: false })
         ]);
         if (offRes.data) { setOfferings(offRes.data); localStorage.setItem("cache_offerings", JSON.stringify(offRes.data)); }
         if (evangRes.data) { setEvang(evangRes.data); localStorage.setItem("cache_evang", JSON.stringify(evangRes.data)); }
         if (memRes.data) { setMembers(memRes.data); localStorage.setItem("cache_members", JSON.stringify(memRes.data)); }
         if (catRes.data) { setActiveCats(catRes.data); localStorage.setItem("cache_cats", JSON.stringify(catRes.data)); }
         if (grRes && grRes.data) { setGroupReports(grRes.data); }
+        if (archRes && archRes.data) { setArchives(archRes.data); }
         if (notifRes.data) setNotifs(prev => {
           // Fusionner les notifs existantes (ex: bienvenue) avec celles de la DB
           const merged = [...notifRes.data];
