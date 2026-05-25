@@ -1,0 +1,59 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TYPES, SUNDAY_TYPES, ALL_FINANCIAL_TYPES, DAYS, ADMIN_ROLES, safeJSONParse, fmtM, copyToClipboard, fallbackCopy, roleName, roleColor, NAV } from '../utils/constants';
+import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
+import html2pdf from 'html2pdf.js';
+
+export const BergerGroupe = ({ user, offerings, onAdd, isAdding, activeCats }) => {
+  const [jour, setJour] = useState("Samedi");
+  const defaultCats = ["Vie", "Compassion", "1ère Offrande", "2ème Offrande"];
+  const optionsDim = activeCats && activeCats.length > 0 ? activeCats.map(c => c.name) : defaultCats;
+  const [catDimanche, setCatDimanche] = useState(optionsDim[0] || "");
+  const [montant, setMontant] = useState("");
+  const isDimanche = jour === "Dimanche";
+
+  useEffect(() => {
+    if (optionsDim.length > 0 && !optionsDim.includes(catDimanche)) {
+      setCatDimanche(optionsDim[0]);
+    }
+  }, [optionsDim, catDimanche]);
+
+  const submit = () => {
+    if (!montant || isNaN(Number(montant))) return;
+    onAdd({
+      userId: user.id, userName: user.nom, jour,
+      type: jour === "Samedi" ? "Offrandes PGFC" : catDimanche,
+      montant: Number(montant), semaine: WK, date: new Date().toISOString().split("T")[0],
+      isGroupe: true, groupeName: user.groupe, isDimanche: isDimanche, dimType: catDimanche
+    });
+    setMontant("");
+  };
+  return (
+    <div>
+      <SH title={`Gestions des Offrandes PGFC: ${user.groupe}`} sub="Uniquement Samedi et Dimanche" />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
+        <Card>
+          <Sel label="Jour de collecte" value={jour} onChange={setJour} options={["Samedi", "Dimanche"]} />
+          {isDimanche ? (
+            <Sel label="Catégorie (Culte PGFC)" value={catDimanche} onChange={setCatDimanche} options={optionsDim} />
+          ) : (
+            <div style={{ marginBottom: 16, padding: "10px", background: C.infoBg, borderRadius: 8, color: C.info, fontSize: 14 }}>
+              <strong>Type :</strong> Offrandes PGFC
+            </div>
+          )}
+          <Inp label="Montant collecté (DH)" value={montant} onChange={setMontant} type="number" required />
+          <div style={{ fontSize: 12, color: C.textMid, marginBottom: 12 }}>💡 Équivalence : <strong>{montant ? (Number(montant) * 60).toLocaleString() : 0} FCFA</strong></div>
+          <Btn onClick={submit} variant="primary" full disabled={isAdding}>Envoyer au Cloud</Btn>
+        </Card>
+        <Card>
+          <h3>Historique Collectes ({WK})</h3>
+          {offerings.filter((o) => o.userId === user.id && o.semaine === WK && o.isGroupe).map((o) => (
+            <div key={o.id} style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: `1px solid ${C.border}` }}>
+              <span>{o.jour} ({o.type})</span><strong>{fmtM(o.montant)}</strong>
+            </div>
+          ))}
+        </Card>
+      </div>
+    </div>
+  );
+};
+
