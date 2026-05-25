@@ -219,7 +219,7 @@ const WK = getActiveWeek();
 
 // Listes complètes des types d'offrandes pour les formulaires et les rapports
 const WEDNESDAY_TYPES = ["Compassion", "Vie", "1ère Offrande", "2ème Offrande", "Pièces", "Dîmes", "Soutiens"];
-const SUNDAY_TYPES = ["Vie", "Compassion", "1ère Offrande", "2ème Offrande", "Galates 6:6", "Dîmes", "Soutiens", "Anakarios", "Radah de l'Avocat", "Arrivée de la femme de Bishop Dag"];
+const SUNDAY_TYPES = ["Vie", "Compassion", "1ère Offrande", "2ème Offrande", "Galates 6:6", "Dîmes", "Soutiens", "Anakarios"];
 const ALL_FINANCIAL_TYPES = [
   ...new Set([
     ...WEDNESDAY_TYPES, ...SUNDAY_TYPES, "Offrande standard", "Offrande de prière", 
@@ -985,7 +985,7 @@ const FinancierRecap = ({ offerings, period = "daily", onDelete, onEdit }) => {
                   <td style={{ padding: "12px 8px" }}>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                       <strong>{o.type}</strong>
-                      {!["Vie", "Compassion", "1ère Offrande", "2ème Offrande", "Dîmes", "Offrande standard"].includes(o.type) && (
+                      {o.type === "Offrande standard" && (
                         <button onClick={() => {
                           const newType = window.prompt("Modifier le nom de l'offrande :", o.type);
                           if (newType && newType !== o.type) onEdit(o.id, newType);
@@ -1021,7 +1021,7 @@ const SundayManagement = ({ offerings, onAdd, isAdding, activeCats, onAddCat, on
   const [responsabilite, setResponsabilite] = useState("");
   const [newCatName, setNewCatName] = useState("");
 
-  const isStandardCat = ["Vie", "Compassion", "1ère Offrande", "2ème Offrande", "Dîmes", "Offrande standard"].includes(cat);
+  const isStandardCat = ["Vie", "Compassion", "1ère Offrande", "2ème Offrande", "Offrande standard"].includes(cat);
 
   useEffect(() => {
     if (sundayOptions.length > 0 && !sundayOptions.includes(cat)) {
@@ -2055,8 +2055,6 @@ export default function App() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'offerings' }, (p) => handleRealtime(p, setOfferings))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'evang' }, (p) => handleRealtime(p, setEvang))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, (p) => handleRealtime(p, setMembers))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'group_reports' }, (p) => handleRealtime(p, setGroupReports))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'active_categories' }, (p) => handleRealtime(p, setActiveCats))
       .subscribe((status) => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
           console.warn('Realtime hors-ligne');
@@ -2122,13 +2120,14 @@ export default function App() {
 
   const demanderPermissionPush = async (userId) => {
     if (Capacitor.isNativePlatform()) {
+      await PushNotifications.removeAllListeners();
       const permStatus = await PushNotifications.requestPermissions();
       if (permStatus.receive === 'granted') { await PushNotifications.register(); }
       PushNotifications.addListener('registration', async (token) => {
         await supabase.from('profiles').update({ push_token: token.value }).eq('id', userId);
       });
       PushNotifications.addListener('pushNotificationReceived', (notification) => {
-        addToast(`🔔 ${notification.title || 'Message'}: ${notification.body}`);
+        addToast(`📢 ${notification.title || 'Message'}: ${notification.body}`);
       });
     }
   };
@@ -2334,20 +2333,33 @@ export default function App() {
 
   const handleDeleteNotif = async (id) => {
     if (isOnline) {
-      await supabase.from('notifs').delete().eq('id', id);
+      await supabase.from('notifs').update({ admin_archived: true }).eq('id', id);
     }
-    setNotifs(p => p.filter(n => n.id !== id));
-    addToast("🗑️ Message supprimé.");
+    setNotifs(p => p.map(n => n.id === id ? { ...n, admin_archived: true } : n));
+    addToast("🗑️ Message supprimé de votre historique.");
   };
 
   const handleUpdateNotifDate = async (id) => {
+    const current = notifs.find(n => n.id === id);
+    if (!current) return;
     const newDate = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    const { data, error } = await supabase.from('notifs').update({ date: newDate }).eq('id', id).select();
+    const payload = {
+      message: current.message,
+      date: newDate,
+      auteur: current.auteur,
+      userId: current.userId,
+      recipientType: current.recipientType,
+      qg: current.qg
+    };
+    
+    // Pour que le message repasse en "non lu" chez tout le monde et remonte en haut de la liste, on le recrée.
+    await supabase.from('notifs').delete().eq('id', id);
+    const { data, error } = await supabase.from('notifs').insert([payload]).select();
+    
     if (!error && data) {
-      setNotifs(p => p.map(n => n.id === id ? data[0] : n));
-      addToast("🔄 Date du message actualisée.");
+      addToast("✅ Message renvoyé avec succès !");
     } else {
-      addToast("❌ Erreur lors de l'actualisation.");
+      addToast("❌ Erreur lors du renvoi.");
     }
   };
 
