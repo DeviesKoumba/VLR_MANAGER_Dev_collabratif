@@ -642,7 +642,7 @@ const NotifPanel = ({ notifs, readNotifsIds, deletedNotifsIds, user, onRead, onR
 };
 
 const UserAppDashboard = ({ user, offerings }) => {
-  const mine = offerings.filter((o) => o.userId === user.id && o.semaine === WK);
+  const mine = offerings.filter((o) => o.userId === user.id && o.semaine === WK && !o.user_archived);
   const total = mine.reduce((s, o) => s + o.montant, 0);
   return (
     <div>
