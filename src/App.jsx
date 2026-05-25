@@ -1865,17 +1865,17 @@ const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, offerin
   const tabArchives = myArchives.filter(a => {
     if (activeTab === "finances") return a.type === "finances";
     return a.type === "evangelisations" || a.type === "secretariat";
+  }).filter(a => {
+    if (!search) return true;
+    const s = search.toLowerCase();
+    return a.periode.toLowerCase().includes(s) || JSON.stringify(a.data).toLowerCase().includes(s);
   });
 
   const handleDoArchive = () => {
     if (!archiveName.trim()) { alert("Veuillez donner un nom à cette archive."); return; }
-    if (activeTab === "finances" && onArchive) {
-      onArchive(archiveType, archiveName.trim());
-    } else if (activeTab === "secretariat" && onArchiveSecretariat) {
-      onArchiveSecretariat(archiveType, archiveName.trim());
-    }
-    setArchiveName("");
-    setShowArchiveForm(false);
+    if (activeTab === "finances" && onArchive) onArchive(archiveType, archiveName.trim());
+    else if (activeTab === "secretariat" && onArchiveSecretariat) onArchiveSecretariat(archiveType, archiveName.trim());
+    setArchiveName(""); setShowArchiveForm(false);
   };
 
   const exportPDF = (elementId, filename) => {
@@ -1894,140 +1894,253 @@ const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, offerin
     } catch(e) { alert("❌ Copie non supportée."); }
   };
 
-  // Current data stats (non archived)
-  const currentFinancesCount = offerings.filter(o => o.qg === user.qg && !o.admin_archived).length;
-  const currentSecretariatCount = evang.filter(o => o.qg === user.qg && !o.admin_archived).length + groupReports.filter(o => o.qg === user.qg && !o.admin_archived).length;
+  const fmtWA = (montant) => `${montant} MAD = ${(montant * 60).toLocaleString()} FCFA`;
 
-  const renderFinances = () => tabArchives.map(arch => {
-    const data = arch.data || [];
-    const searchLow = search.toLowerCase();
-    const matchSearch = !search || arch.periode.toLowerCase().includes(searchLow) || JSON.stringify(data).toLowerCase().includes(searchLow);
-    if (!matchSearch) return null;
-    
-    const monthTotal = data.reduce((s, o) => s + (o.montant || 0), 0);
-    const isOpenM = expanded[`m-${arch.id}`];
-    
-    // Group by semaine then by jour
-    const byWeek = {};
-    data.forEach(o => {
-      const w = o.semaine || "Semaine";
-      if (!byWeek[w]) byWeek[w] = {};
-      const d = o.date || o.jour || "—";
-      if (!byWeek[w][d]) byWeek[w][d] = [];
-      byWeek[w][d].push(o);
-    });
+  // RENDER: Rapport Semaine Finances
+  const renderWeekReport = (arch) => {
+    const d = arch.data || {};
+    const jours = d.jours || [];
+    const total = d.grandTotal || 0;
+    const elId = `fin-${arch.id}`;
+    const txt = `💰 *RAPPORT SEMAINE FINANCES*\n*${arch.periode}* — QG: ${arch.qg}\n` +
+      jours.map(j => `\n📅 *${j.jour}* (Total: ${fmtWA(j.total)})\n` + j.offrandes.map(o => `  - ${o.type}: ${fmtWA(o.montant)}`).join("\n")).join("") +
+      `\n\n*💎 TOTAL SEMAINE: ${fmtWA(total)}*`;
 
     return (
-      <Card key={arch.id} style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 12 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => toggleExpand(`m-${arch.id}`)}>
+      <Card key={arch.id} style={{ marginBottom: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", marginBottom: 10 }} onClick={() => toggleExpand(`m-${arch.id}`)}>
           <div>
-            <h4 style={{ margin: "0 0 4px", color: C.navy }}>{arch.archiveType === "semaine" ? "📅" : "📆"} {arch.periode}</h4>
-            <p style={{ margin: 0, fontSize: 12, color: C.textLight }}>QG : {arch.qg} · {new Date(arch.created_at).toLocaleDateString('fr-FR')}</p>
+            <h4 style={{ margin: "0 0 4px", color: C.navy }}>📅 {arch.periode}</h4>
+            <p style={{ margin: 0, fontSize: 12, color: C.textLight }}>QG: {arch.qg} · {jours.length} jour(s) · {new Date(arch.created_at).toLocaleDateString('fr-FR')}</p>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <h3 style={{ margin: 0, color: C.gold }}>{fmtM(monthTotal)}</h3>
-            <Icon name={isOpenM ? "chevronUp" : "chevronDown"} />
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
+            <Icon name={expanded[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
           </div>
         </div>
+        {expanded[`m-${arch.id}`] && (
+          <div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
+              <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp</button>
+              <button onClick={() => exportPDF(elId, `Rapport_Semaine_${arch.periode}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📄 PDF</button>
+            </div>
+            <div id={elId}>
+              <h5 style={{ margin: "0 0 12px", color: C.navy, textAlign: "center" }}>RAPPORT SEMAINE — {arch.periode} — QG: {arch.qg}</h5>
+              {jours.map((jour, i) => (
+                <div key={i} style={{ background: C.bgLight || "#F9F9F9", borderRadius: 8, padding: 10, marginBottom: 8 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                    <strong style={{ color: C.navy }}>📅 {jour.jour}</strong>
+                    <strong style={{ color: C.gold }}>{fmtM(jour.total)}</strong>
+                  </div>
+                  {jour.offrandes.map((o, j) => (
+                    <div key={j} style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", borderBottom: `1px solid ${C.border}`, fontSize: 13 }}>
+                      <span style={{ color: C.textMid }}>{o.type}{o.donateur ? ` — ${o.donateur}` : ""}</span>
+                      <span style={{ fontWeight: 600 }}>{fmtM(o.montant)}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px", background: C.navy, borderRadius: 8, marginTop: 8 }}>
+                <strong style={{ color: "#fff" }}>💎 TOTAL SEMAINE</strong>
+                <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
+              </div>
+            </div>
+          </div>
+        )}
+      </Card>
+    );
+  };
 
-        {isOpenM && (
-          <div style={{ marginTop: 10 }}>
-            {Object.keys(byWeek).map(week => {
-              const weekDays = byWeek[week];
-              const weekTotal = Object.values(weekDays).flat().reduce((s, o) => s + (o.montant || 0), 0);
-              const isOpenW = expanded[`w-${arch.id}-${week}`];
-              return (
-                <div key={week} style={{ background: C.bgLight, borderRadius: 8, padding: 10, marginBottom: 8 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => toggleExpand(`w-${arch.id}-${week}`)}>
-                    <strong style={{ color: C.navy }}>{week}</strong>
-                    <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                      <span style={{ color: C.gold, fontWeight: 600 }}>{fmtM(weekTotal)}</span>
-                      <Icon name={isOpenW ? "chevronUp" : "chevronDown"} size={14} />
+  // RENDER: Rapport Mois Finances
+  const renderMonthReport = (arch) => {
+    const d = arch.data || {};
+    const semaines = d.semaines || [];
+    const total = d.grandTotal || 0;
+    const elId = `fin-${arch.id}`;
+    const txt = `💰 *RAPPORT MENSUEL FINANCES*\n*${arch.periode}* — QG: ${arch.qg}\n` +
+      semaines.map(s => `\n📆 *${s.semaine}* — Total: ${fmtWA(s.total)}\n` +
+        (s.jours || []).map(j => `  📅 ${j.jour}: ${fmtWA(j.total)}`).join("\n")
+      ).join("") +
+      `\n\n*💎 TOTAL MOIS: ${fmtWA(total)}*`;
+
+    return (
+      <Card key={arch.id} style={{ marginBottom: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", marginBottom: 10 }} onClick={() => toggleExpand(`m-${arch.id}`)}>
+          <div>
+            <h4 style={{ margin: "0 0 4px", color: C.navy }}>📆 {arch.periode}</h4>
+            <p style={{ margin: 0, fontSize: 12, color: C.textLight }}>QG: {arch.qg} · {semaines.length} semaine(s) · {new Date(arch.created_at).toLocaleDateString('fr-FR')}</p>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
+            <Icon name={expanded[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
+          </div>
+        </div>
+        {expanded[`m-${arch.id}`] && (
+          <div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
+              <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp</button>
+              <button onClick={() => exportPDF(elId, `Rapport_Mois_${arch.periode}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📄 PDF</button>
+            </div>
+            <div id={elId}>
+              <h5 style={{ margin: "0 0 12px", color: C.navy, textAlign: "center" }}>RAPPORT MENSUEL — {arch.periode} — QG: {arch.qg}</h5>
+              {semaines.map((sem, i) => (
+                <div key={i} style={{ background: C.bgLight || "#F9F9F9", borderRadius: 8, padding: 10, marginBottom: 8 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, cursor: "pointer" }} onClick={() => toggleExpand(`s-${arch.id}-${i}`)}>
+                    <strong style={{ color: C.navy }}>📆 {sem.semaine}</strong>
+                    <div style={{ display: "flex", gap: 10 }}>
+                      <strong style={{ color: C.gold }}>{fmtM(sem.total)}</strong>
+                      <Icon name={expanded[`s-${arch.id}-${i}`] ? "chevronUp" : "chevronDown"} size={14} />
                     </div>
                   </div>
-                  {isOpenW && Object.keys(weekDays).map(day => {
-                    const dayOffs = weekDays[day];
-                    const dayTotal = dayOffs.reduce((s, o) => s + (o.montant || 0), 0);
-                    const elId = `fin-${arch.id}-${week}-${day}`.replace(/[^a-z0-9-]/gi, "");
-                    const txt = `💰 *${arch.periode} — ${week} — ${day}*\nQG: ${arch.qg}\n\n` + dayOffs.map(o => `- ${o.type}: ${o.montant} MAD`).join("\n") + `\n\n*Total: ${dayTotal} MAD*`;
-                    return (
-                      <div key={day} style={{ background: C.white, borderRadius: 6, padding: 10, marginTop: 8, border: `1px solid ${C.border}` }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                          <strong style={{ fontSize: 13 }}>{day}</strong>
-                          <div style={{ display: "flex", gap: 6 }}>
-                            <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 4, padding: "4px 8px", fontSize: 12, cursor: "pointer" }}>WhatsApp</button>
-                            <button onClick={() => exportPDF(elId, `Finances_${day}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 4, padding: "4px 8px", fontSize: 12, cursor: "pointer" }}>📄 PDF</button>
-                          </div>
-                        </div>
-                        <div id={elId}>
-                          <Tbl headers={["Type", "Montant"]} rows={dayOffs.map(o => [o.type + (o.donateur ? ` (${o.donateur})` : ""), fmtM(o.montant)])} />
-                          <p style={{ textAlign: "right", margin: "8px 0 0", fontWeight: 600 }}>Total: {fmtM(dayTotal)}</p>
-                        </div>
+                  {expanded[`s-${arch.id}-${i}`] && (sem.jours || []).map((jour, j) => (
+                    <div key={j} style={{ background: C.white, borderRadius: 6, padding: 8, marginBottom: 6, border: `1px solid ${C.border}` }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                        <strong style={{ fontSize: 13, color: C.navy }}>📅 {jour.jour}</strong>
+                        <span style={{ color: C.gold, fontWeight: 600 }}>{fmtM(jour.total)}</span>
                       </div>
-                    );
-                  })}
+                      {jour.offrandes.map((o, k) => (
+                        <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "3px 0", fontSize: 12, color: C.textMid }}>
+                          <span>{o.type}{o.donateur ? ` — ${o.donateur}` : ""}</span>
+                          <span style={{ fontWeight: 600 }}>{fmtM(o.montant)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
                 </div>
-              );
-            })}
+              ))}
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px", background: C.navy, borderRadius: 8, marginTop: 8 }}>
+                <strong style={{ color: "#fff" }}>💎 TOTAL MOIS</strong>
+                <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
+              </div>
+            </div>
           </div>
         )}
       </Card>
     );
-  });
+  };
 
-  const renderSecretariat = () => tabArchives.map(arch => {
+  // RENDER: Rapport Secrétariat (semaine ou mois) - détails complets
+  const renderSecReport = (arch) => {
     const isOld = Array.isArray(arch.data);
-    const data = isOld ? { evang: arch.data, members: [], groupReports: [], cultReports: [] } : (arch.data || {});
-    const searchLow = search.toLowerCase();
-    if (search && !arch.periode.toLowerCase().includes(searchLow) && !JSON.stringify(data).toLowerCase().includes(searchLow)) return null;
-    
-    const cEvang = (data.evang || []).length, cPGFC = (data.groupReports || []).length;
-    const cCulte = (data.cultReports || []).length, cMembers = (data.members || []).length;
-    const isOpenM = expanded[`m-${arch.id}`];
+    const d = isOld ? { evang: arch.data, members: [], groupReports: [], cultReports: [] } : (arch.data || {});
+    const evangList = d.evang || [];
+    const pgfcList = d.groupReports || [];
+    const cultList = d.cultReports || [];
+    const membersList = d.members || [];
     const elId = `sec-${arch.id}`;
-    const txt = `📋 *ARCHIVE SECRÉTARIAT*\n*${arch.periode}* — QG: ${arch.qg}\n\n- Cultes 120: ${cCulte}\n- Rapports PGFC: ${cPGFC}\n- Évangélisations: ${cEvang}\n- Membres: ${cMembers}`;
+
+    const txt = `📋 *RAPPORT SECRÉTARIAT*\n*${arch.periode}* — QG: ${arch.qg}\n\n` +
+      (cultList.length > 0 ? `🏛️ *CULTES 120 (${cultList.length})*\n` + cultList.map(r => `  - ${r.date}: Arrivée=${r.effectif_arrive || 0} / Départ=${r.effectif_depart || 0} | Conv: ${r.conversions || 0} | Rédédicace: ${r.rededications || 0}`).join("\n") + "\n\n" : "") +
+      (pgfcList.length > 0 ? `📋 *RAPPORTS PGFC (${pgfcList.length})*\n` + pgfcList.map(r => `  - ${r.date} | ${r.userName}: ${r.sujet || "—"} | Présences: ${r.presences || 0} | Offrandes: ${r.offrandes || 0} MAD`).join("\n") + "\n\n" : "") +
+      (evangList.length > 0 ? `🌍 *ÉVANGÉLISATIONS (${evangList.length})*\n` + evangList.map(e => `  - ${e.date}: ${e.userName} → ${e.nom || ""} ${e.prenom || ""}`).join("\n") + "\n\n" : "");
+
     return (
-      <Card key={arch.id} style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 12 }}>
+      <Card key={arch.id} style={{ marginBottom: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => toggleExpand(`m-${arch.id}`)}>
           <div>
             <h4 style={{ margin: "0 0 4px", color: C.navy }}>{arch.archiveType === "semaine" ? "📅" : "📆"} {arch.periode}</h4>
-            <p style={{ margin: 0, fontSize: 12, color: C.textLight }}>QG : {arch.qg} · {new Date(arch.created_at).toLocaleDateString('fr-FR')}</p>
+            <p style={{ margin: 0, fontSize: 12, color: C.textLight }}>QG: {arch.qg} · {new Date(arch.created_at).toLocaleDateString('fr-FR')}</p>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ color: C.purple, fontWeight: 600 }}>{cEvang + cPGFC + cCulte} enreg.</span>
-            <Icon name={isOpenM ? "chevronUp" : "chevronDown"} />
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ fontSize: 12, color: C.textMid }}>{cultList.length} cultes · {pgfcList.length} PGFC · {evangList.length} evang</span>
+            <Icon name={expanded[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
           </div>
         </div>
-        {isOpenM && (
-          <div style={{ marginTop: 10 }}>
-            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 10 }}>
-              <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 4, padding: "6px 12px", fontSize: 12, cursor: "pointer" }}>WhatsApp résumé</button>
-              <button onClick={() => exportPDF(elId, `Secretariat_${arch.periode}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 4, padding: "6px 12px", fontSize: 12, cursor: "pointer" }}>📄 PDF complet</button>
+        {expanded[`m-${arch.id}`] && (
+          <div style={{ marginTop: 12 }}>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
+              <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp résumé</button>
+              <button onClick={() => exportPDF(elId, `Secretariat_${arch.periode}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📄 PDF complet</button>
             </div>
-            <div id={elId} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {cCulte > 0 && (<div style={{ overflowX: "auto" }}><h5 style={{ margin: "0 0 8px", color: C.navy }}>Cultes 120 ({cCulte})</h5><Tbl headers={["Date", "Thème", "Prédicateur", "Arrivé"]} rows={(data.cultReports || []).map(r => [r.date, r.theme || "-", r.predicateur || "-", r.effectif_arrive])} /></div>)}
-              {cPGFC > 0 && (<div style={{ overflowX: "auto" }}><h5 style={{ margin: "0 0 8px", color: C.navy }}>Rapports PGFC ({cPGFC})</h5><Tbl headers={["Date", "Leader", "Sujet", "Présences", "Offrandes"]} rows={(data.groupReports || []).map(r => [r.date, r.userName, r.sujet, r.presences, fmtM(r.offrandes)])} /></div>)}
-              {cEvang > 0 && (<div style={{ overflowX: "auto" }}><h5 style={{ margin: "0 0 8px", color: C.navy }}>Évangélisations ({cEvang})</h5><Tbl headers={["Évangéliste", "Âme gagnée", "Date"]} rows={(data.evang || []).map(e => [e.userName, `${e.nom} ${e.prenom}`, e.date])} /></div>)}
-              {cMembers > 0 && (<div style={{ overflowX: "auto" }}><h5 style={{ margin: "0 0 8px", color: C.navy }}>Membres ({cMembers})</h5><Tbl headers={["Nom", "Rôle", "Tél"]} rows={(data.members || []).map(m => [`${m.nom} ${m.prenom}`, m.roleEglise, m.tel || "-"])} /></div>)}
+            <div id={elId} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <h5 style={{ margin: "0 0 8px", color: C.navy, textAlign: "center", borderBottom: `2px solid ${C.navy}`, paddingBottom: 8 }}>RAPPORT SECRÉTARIAT — {arch.periode} — QG: {arch.qg}</h5>
+
+              {/* Cultes 120 */}
+              {cultList.length > 0 && (
+                <div>
+                  <h6 style={{ margin: "0 0 8px", color: C.navy, background: "#EEF2FF", padding: "6px 10px", borderRadius: 6 }}>🏛️ CULTES 120 ({cultList.length})</h6>
+                  {cultList.map((r, i) => (
+                    <div key={i} style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 6, padding: "8px 12px", marginBottom: 6 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                        <strong style={{ fontSize: 13 }}>📅 {r.date}</strong>
+                        <span style={{ fontSize: 12, color: C.textMid }}>{r.semaine || ""}</span>
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 12, color: C.textMid }}>
+                        <span>🎤 Thème: <strong>{r.theme || "—"}</strong></span>
+                        <span>👤 Prédicateur: <strong>{r.predicateur || "—"}</strong></span>
+                        <span>📥 Arrivée: <strong style={{ color: C.success }}>{r.effectif_arrive || 0}</strong></span>
+                        <span>📤 Départ: <strong>{r.effectif_depart || 0}</strong></span>
+                        <span>✝️ Conversions: <strong style={{ color: C.gold }}>{r.conversions || 0}</strong></span>
+                        <span>🙏 Rédédicace: <strong>{r.rededications || 0}</strong></span>
+                      </div>
+                      {r.observations && <p style={{ margin: "6px 0 0", fontSize: 12, color: C.textMid, fontStyle: "italic" }}>📝 {r.observations}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Rapports PGFC */}
+              {pgfcList.length > 0 && (
+                <div>
+                  <h6 style={{ margin: "0 0 8px", color: C.navy, background: "#F0FDF4", padding: "6px 10px", borderRadius: 6 }}>📋 RAPPORTS PGFC ({pgfcList.length})</h6>
+                  {pgfcList.map((r, i) => (
+                    <div key={i} style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 6, padding: "8px 12px", marginBottom: 6 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                        <strong style={{ fontSize: 13 }}>👤 {r.userName}</strong>
+                        <span style={{ fontSize: 12, color: C.textLight }}>📅 {r.date}</span>
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 12, color: C.textMid }}>
+                        <span>📖 Sujet: <strong>{r.sujet || "—"}</strong></span>
+                        <span>👥 Présences: <strong style={{ color: C.success }}>{r.presences || 0}</strong></span>
+                        <span>💰 Offrandes: <strong style={{ color: C.gold }}>{fmtM(r.offrandes || 0)}</strong></span>
+                        {r.hommes !== undefined && <span>👨 Hommes: <strong>{r.hommes || 0}</strong> · 👩 Femmes: <strong>{r.femmes || 0}</strong></span>}
+                      </div>
+                      {r.remarques && <p style={{ margin: "6px 0 0", fontSize: 12, color: C.textMid, fontStyle: "italic" }}>📝 {r.remarques}</p>}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Évangélisations */}
+              {evangList.length > 0 && (
+                <div>
+                  <h6 style={{ margin: "0 0 8px", color: C.navy, background: "#FFF7ED", padding: "6px 10px", borderRadius: 6 }}>🌍 ÉVANGÉLISATIONS ({evangList.length})</h6>
+                  {evangList.map((e, i) => (
+                    <div key={i} style={{ background: C.white, border: `1px solid ${C.border}`, borderRadius: 6, padding: "8px 12px", marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
+                      <div>
+                        <strong style={{ fontSize: 13 }}>🎯 {e.nom || ""} {e.prenom || ""}</strong>
+                        <p style={{ margin: "2px 0 0", fontSize: 12, color: C.textMid }}>👤 Par: {e.userName} · 📅 {e.date}</p>
+                        {e.tel && <p style={{ margin: "2px 0 0", fontSize: 12, color: C.textMid }}>📞 {e.tel}</p>}
+                      </div>
+                      {e.semaine && <span style={{ fontSize: 12, color: C.textLight, alignSelf: "center" }}>{e.semaine}</span>}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Résumé */}
+              <div style={{ background: C.navy, borderRadius: 8, padding: 12, display: "flex", justifyContent: "space-around", color: "#fff" }}>
+                <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 700 }}>{cultList.length}</div><div style={{ fontSize: 11 }}>Cultes 120</div></div>
+                <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 700 }}>{pgfcList.length}</div><div style={{ fontSize: 11 }}>Rapports PGFC</div></div>
+                <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 700 }}>{evangList.length}</div><div style={{ fontSize: 11 }}>Évangélisations</div></div>
+                <div style={{ textAlign: "center" }}><div style={{ fontSize: 20, fontWeight: 700, color: C.gold }}>{fmtM(pgfcList.reduce((s, r) => s + (r.offrandes || 0), 0))}</div><div style={{ fontSize: 11 }}>Total Offrandes PGFC</div></div>
+              </div>
             </div>
           </div>
         )}
       </Card>
     );
-  });
+  };
 
-  const results = activeTab === "finances" ? renderFinances() : renderSecretariat();
-  const hasResults = results.some(r => r !== null && r !== undefined);
+  const currentFinancesCount = offerings.filter(o => o.qg === user.qg && !o.admin_archived).length;
+  const currentSecretariatCount = evang.filter(o => o.qg === user.qg && !o.admin_archived).length + groupReports.filter(o => o.qg === user.qg && !o.admin_archived).length;
+  const canArchive = (activeTab === "finances" && canSeeFinances && !!onArchive) || (activeTab === "secretariat" && canSeeSecretariat && !!onArchiveSecretariat);
   const currentCount = activeTab === "finances" ? currentFinancesCount : currentSecretariatCount;
-  const canArchiveFinances = canSeeFinances && !!onArchive;
-  const canArchiveSecretariat = canSeeSecretariat && !!onArchiveSecretariat;
-  const canArchive = (activeTab === "finances" && canArchiveFinances) || (activeTab === "secretariat" && canArchiveSecretariat);
 
   return (
     <div>
       <SH title="Archives" sub="Consultation et gestion des archives" />
 
-      {/* Tabs */}
       {(canSeeFinances && canSeeSecretariat) && (
         <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
           <Btn onClick={() => setActiveTab("finances")} variant={activeTab === "finances" ? "primary" : "outline"} full>💰 Finances</Btn>
@@ -2035,17 +2148,12 @@ const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, offerin
         </div>
       )}
 
-      {/* New archive button */}
       {canArchive && (
         <div style={{ marginBottom: 16 }}>
           {!showArchiveForm ? (
             <div style={{ display: "flex", gap: 10, alignItems: "center", padding: "12px 16px", background: "#EFF6FF", borderRadius: 8, border: "1px solid #BFDBFE" }}>
-              <span style={{ flex: 1, fontSize: 13, color: C.navy }}>
-                {currentCount} enregistrement(s) en attente d'archivage
-              </span>
-              <Btn onClick={() => setShowArchiveForm(true)} variant="primary" size="sm">
-                + Créer une archive
-              </Btn>
+              <span style={{ flex: 1, fontSize: 13, color: C.navy }}>{currentCount} enregistrement(s) en attente d'archivage</span>
+              <Btn onClick={() => setShowArchiveForm(true)} variant="primary" size="sm">+ Créer une archive</Btn>
             </div>
           ) : (
             <div style={{ padding: 16, background: "#EFF6FF", borderRadius: 8, border: "1px solid #BFDBFE", display: "flex", flexDirection: "column", gap: 12 }}>
@@ -2054,13 +2162,7 @@ const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, offerin
                 <button onClick={() => setArchiveType("semaine")} style={{ flex: 1, padding: "8px", borderRadius: 6, border: `2px solid ${archiveType === "semaine" ? C.navy : C.border}`, background: archiveType === "semaine" ? C.navy : C.white, color: archiveType === "semaine" ? "#fff" : C.textMid, cursor: "pointer", fontWeight: 600 }}>📅 Semaine</button>
                 <button onClick={() => setArchiveType("mois")} style={{ flex: 1, padding: "8px", borderRadius: 6, border: `2px solid ${archiveType === "mois" ? C.navy : C.border}`, background: archiveType === "mois" ? C.navy : C.white, color: archiveType === "mois" ? "#fff" : C.textMid, cursor: "pointer", fontWeight: 600 }}>📆 Mois</button>
               </div>
-              <input
-                type="text"
-                placeholder={archiveType === "semaine" ? "Ex: Semaine 1 Mai" : "Ex: Rapport mois de Mai"}
-                value={archiveName}
-                onChange={e => setArchiveName(e.target.value)}
-                style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, boxSizing: "border-box" }}
-              />
+              <input type="text" placeholder={archiveType === "semaine" ? "Ex: Semaine 1 Mai" : "Ex: Rapport mois de Mai"} value={archiveName} onChange={e => setArchiveName(e.target.value)} style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, boxSizing: "border-box" }} />
               <div style={{ display: "flex", gap: 10 }}>
                 <Btn onClick={handleDoArchive} variant="primary" full>✅ Archiver maintenant</Btn>
                 <Btn onClick={() => setShowArchiveForm(false)} variant="outline">Annuler</Btn>
@@ -2070,20 +2172,17 @@ const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, offerin
         </div>
       )}
 
-      {/* Search */}
-      <input
-        type="text"
-        placeholder="Rechercher par semaine, mois, jour..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, marginBottom: 16, boxSizing: "border-box" }}
-      />
+      <input type="text" placeholder="Rechercher par semaine, mois, jour, nom..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, marginBottom: 16, boxSizing: "border-box" }} />
 
-      {!hasResults ? (
-        <p style={{ textAlign: "center", marginTop: 40, color: C.textLight }}>Aucune archive trouvée.</p>
-      ) : (
-        <div>{results}</div>
-      )}
+      {tabArchives.length === 0
+        ? <p style={{ textAlign: "center", marginTop: 40, color: C.textLight }}>Aucune archive trouvée.</p>
+        : <div>{tabArchives.map(arch => {
+            if (arch.type === "finances") {
+              return arch.archiveType === "semaine" ? renderWeekReport(arch) : renderMonthReport(arch);
+            }
+            return renderSecReport(arch);
+          })}</div>
+      }
     </div>
   );
 };
@@ -2262,14 +2361,52 @@ export default function App() {
   const handleArchiveFinances = async (type, customName) => {
     if (!isOnline) { addToast("⚠️ Connexion requise."); return; }
     try {
-      const monthData = offerings.filter(o => o.qg === user.qg && !o.admin_archived);
-      if (monthData.length === 0) { addToast("Aucune donnée à archiver."); return; }
+      const rawData = offerings.filter(o => o.qg === user.qg && !o.admin_archived);
+      if (rawData.length === 0) { addToast("Aucune donnée à archiver."); return; }
+
       const periode = customName || (type === "semaine"
         ? `Semaine ${WK} - ${new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
         : new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
-      const enrichedData = monthData.map(o => ({ ...o, userName: "Anonyme", userId: null }));
-      const payload = { qg: user.qg, type: "finances", periode, archiveType: type, data: enrichedData };
+
+      // Structure rapport SEMAINE: groupé par Jour
+      const buildWeekReport = (data) => {
+        const byDay = {};
+        const DAYS_ORDER = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+        data.forEach(o => {
+          const d = o.jour || "—";
+          if (!byDay[d]) byDay[d] = { jour: d, offrandes: [], total: 0 };
+          byDay[d].offrandes.push({ type: o.type, montant: o.montant, donateur: o.donateur || "" });
+          byDay[d].total += (o.montant || 0);
+        });
+        const jours = DAYS_ORDER.filter(d => byDay[d]).map(d => byDay[d]);
+        const grandTotal = jours.reduce((s, j) => s + j.total, 0);
+        return { semaine: WK, jours, grandTotal };
+      };
+
+      // Structure rapport MOIS: groupé par Semaine → Jour
+      const buildMonthReport = (data) => {
+        const byWeek = {};
+        data.forEach(o => {
+          const w = o.semaine || "Sem";
+          if (!byWeek[w]) byWeek[w] = { semaine: w, jours: {}, total: 0 };
+          const d = o.jour || "—";
+          if (!byWeek[w].jours[d]) byWeek[w].jours[d] = { jour: d, offrandes: [], total: 0 };
+          byWeek[w].jours[d].offrandes.push({ type: o.type, montant: o.montant, donateur: o.donateur || "" });
+          byWeek[w].jours[d].total += (o.montant || 0);
+          byWeek[w].total += (o.montant || 0);
+        });
+        const semaines = Object.values(byWeek).map(w => ({
+          ...w,
+          jours: Object.values(w.jours)
+        }));
+        const grandTotal = semaines.reduce((s, w) => s + w.total, 0);
+        return { semaines, grandTotal };
+      };
+
+      const reportData = type === "semaine" ? buildWeekReport(rawData) : buildMonthReport(rawData);
+      const payload = { qg: user.qg, type: "finances", periode, archiveType: type, data: reportData };
       await supabase.from("archives").insert([payload]);
+
       if (type === "mois") {
         await supabase.from("offerings").update({ admin_archived: true }).eq("qg", user.qg);
         setOfferings((p) => p.map(o => o.qg === user.qg ? { ...o, admin_archived: true } : o));
@@ -2309,7 +2446,7 @@ export default function App() {
       const monthMembers = members.filter(o => o.qg === user.qg);
       const monthGroupReports = groupReports.filter(o => o.qg === user.qg && !o.admin_archived);
       const { data: cultData } = await supabase.from("cult_reports").select("*").eq("qg", user.qg);
-      const monthCultReports = (cultData || []).filter(r => !r.admin_archived);
+      const monthCultReports = (cultData || []).filter(r => !r.admin_archived && (type === "mois" || !r.semaine || r.semaine === WK));
       if (monthEvang.length === 0 && monthGroupReports.length === 0 && monthCultReports.length === 0) {
         addToast("Aucune donnée à archiver."); return;
       }
