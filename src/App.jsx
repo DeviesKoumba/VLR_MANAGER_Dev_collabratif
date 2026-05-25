@@ -1847,7 +1847,7 @@ const Sidebar = ({ user, view, setView, notifCount, onLogout, isOnline, isMobile
 // ═══════════════════════════════ MAIN COMPONENT (APP) ═══════════════════════════════
 
 
-const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, offerings = [], evang = [], groupReports = [], members = [] }) => {
+const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, offerings = [], evang = [], groupReports = [], members = [], onDeleteArchive }) => {
   const defaultTab = user.role === "admin_secretariat" ? "secretariat" : "finances";
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [search, setSearch] = useState("");
@@ -2517,6 +2517,16 @@ export default function App() {
     } catch (err) { addToast("❌ Erreur de suppression."); }
   };
 
+  const handleDeleteArchive = async (id) => {
+    if (!window.confirm("⚠️ Supprimer cette archive définitivement ? Cette action est irréversible.")) return;
+    if (!isOnline) { addToast("⚠️ Impossible de supprimer hors-ligne."); return; }
+    try {
+      await supabase.from("archives").delete().eq("id", id);
+      setArchives((p) => p.filter(a => a.id !== id));
+      addToast("🗑️ Archive supprimée.");
+    } catch (err) { addToast("❌ Erreur de suppression."); }
+  };
+
   const handleEditOffering = async (id, newType) => {
     if (!isOnline) { addToast("⚠️ Impossible de modifier hors-ligne."); return; }
     try {
@@ -2771,7 +2781,7 @@ export default function App() {
       if (view === "sunday") return <SundayManagement offerings={adminOfferings} onAdd={handleAddOffering} isAdding={isAdding} activeCats={activeCats} onAddCat={handleAddCategory} onDelCat={handleDeleteCategory} />;
       if (view === "messages") return <SundaySendMessage onNotif={handleAddNotif} notifs={notifs} user={user} onDeleteNotif={handleDeleteNotif} onUpdateNotifDate={handleUpdateNotifDate} />;
       if (view === "report") return <ReportView offerings={adminOfferings} evang={adminEvang} members={members} user={user} type="financier" />;
-      if (view === "archives") return <ArchivesView archives={archives} user={user} onArchive={handleArchiveFinances} offerings={offerings} />;
+      if (view === "archives") return <ArchivesView archives={archives} user={user} onArchive={handleArchiveFinances} offerings={offerings} onDeleteArchive={handleDeleteArchive} />;
     }
     if (r === "admin_secretariat") {
       if (view === "dashboard") return <SecretariatDashboard evang={adminEvang} members={members} onResetMonth={handleResetMonthEvang} />;
@@ -2781,14 +2791,14 @@ export default function App() {
       if (view === "report") return <SecretariatGlobalRegister />;
       if (view === "messages") return <SendReminder onNotif={handleAddNotif} notifs={notifs} user={user} onDeleteNotif={handleDeleteNotif} onUpdateNotifDate={handleUpdateNotifDate} />;
       if (view === "group_reports") return <SecretariatGroupReportsView groupReports={adminGroupReports} onDelete={handleDeleteGroupReport} />;
-      if (view === "archives") return <ArchivesView archives={archives} user={user} onArchiveSecretariat={handleArchiveSecretariat} evang={evang} groupReports={groupReports} members={members} />;
+      if (view === "archives") return <ArchivesView archives={archives} user={user} onArchiveSecretariat={handleArchiveSecretariat} evang={evang} groupReports={groupReports} members={members} onDeleteArchive={handleDeleteArchive} />;
     }
     if (r === "super_admin") {
       if (view === "dashboard") return <SuperAdminDash offerings={adminOfferings} evang={adminEvang} members={members} onReset={handleResetData} setView={setView} />;
       if (view === "finances") return <FinancierDashboard offerings={adminOfferings} />;
       if (view === "secretariat") return <SecretariatDashboard evang={adminEvang} members={members} />;
       if (view === "users") return <SuperAdminUsersView members={members} />;
-      if (view === "archives") return <ArchivesView archives={archives} user={user} onArchive={handleArchiveFinances} onArchiveSecretariat={handleArchiveSecretariat} offerings={offerings} evang={evang} groupReports={groupReports} members={members} />;
+      if (view === "archives") return <ArchivesView archives={archives} user={user} onArchive={handleArchiveFinances} onArchiveSecretariat={handleArchiveSecretariat} offerings={offerings} evang={evang} groupReports={groupReports} members={members} onDeleteArchive={handleDeleteArchive} />;
     }
 
     return <div>Vue Introuvable</div>;
