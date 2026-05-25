@@ -1832,13 +1832,17 @@ const Sidebar = ({ user, view, setView, notifCount, onLogout, isOnline, isMobile
 
 
 const ArchivesView = ({ archives, user }) => {
-  const [activeTab, setActiveTab] = useState("finances"); // "finances" or "secretariat"
+  const defaultTab = user.role === "admin_secretariat" ? "secretariat" : "finances";
+  const [activeTab, setActiveTab] = useState(defaultTab);
   const [search, setSearch] = useState("");
   const [expanded, setExpanded] = useState({});
 
   const toggleExpand = (key) => setExpanded(p => ({ ...p, [key]: !p[key] }));
 
   const myArchives = archives.filter(a => user.role === "super_admin" || a.qg === user.qg);
+  // Role-based restriction: financier sees only finances, secretariat sees only secretariat
+  const canSeeFinances = user.role !== "admin_secretariat";
+  const canSeeSecretariat = user.role !== "admin_financier";
   const tabArchives = myArchives.filter(a => {
     if (activeTab === "finances") return a.type === "finances";
     return a.type === "evangelisations" || a.type === "secretariat";
@@ -1858,11 +1862,36 @@ const ArchivesView = ({ archives, user }) => {
   };
 
   const copyWhatsApp = (text) => {
-    navigator.clipboard.writeText(text).then(() => {
-      alert("✅ Texte copié pour WhatsApp !");
-    }).catch(() => {
-      alert("❌ Erreur de copie.");
-    });
+    try {
+      // Fallback method compatible with Capacitor/mobile
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.top = "0";
+      textArea.style.left = "0";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      const success = document.execCommand("copy");
+      document.body.removeChild(textArea);
+      if (success) {
+        alert("✅ Texte copié ! Collez-le dans WhatsApp.");
+      } else {
+        throw new Error("execCommand failed");
+      }
+    } catch(e) {
+      // Try native clipboard API as secondary fallback
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert("✅ Texte copié pour WhatsApp !");
+        }).catch(() => {
+          alert("❌ Impossible de copier. Copiez manuellement.");
+        });
+      } else {
+        alert("❌ Copie non supportée sur cet appareil.");
+      }
+    }
   };
 
   const renderFinances = () => {
@@ -2045,10 +2074,12 @@ const ArchivesView = ({ archives, user }) => {
     <div>
       <SH title="Archives" sub="Consultation des rapports des mois passés" />
       
-      <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
-        <Btn onClick={() => setActiveTab("finances")} variant={activeTab === "finances" ? "primary" : "outline"} full>Finances</Btn>
-        <Btn onClick={() => setActiveTab("secretariat")} variant={activeTab === "secretariat" ? "primary" : "outline"} full>Secrétariat</Btn>
-      </div>
+      {(canSeeFinances && canSeeSecretariat) && (
+        <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
+          <Btn onClick={() => setActiveTab("finances")} variant={activeTab === "finances" ? "primary" : "outline"} full>Finances</Btn>
+          <Btn onClick={() => setActiveTab("secretariat")} variant={activeTab === "secretariat" ? "primary" : "outline"} full>Secrétariat</Btn>
+        </div>
+      )}
 
       <div style={{ marginBottom: 16 }}>
         <input 
