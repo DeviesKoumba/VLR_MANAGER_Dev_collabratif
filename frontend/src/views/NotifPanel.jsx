@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TYPES, SUNDAY_TYPES, ALL_FINANCIAL_TYPES, DAYS, ADMIN_ROLES, safeJSONParse, fmtM, copyToClipboard, fallbackCopy, roleName, roleColor, NAV } from '../utils/constants';
-import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
-import html2pdf from 'html2pdf.js';
+import React, { useEffect } from 'react';
+import { C, Icon, ADMIN_ROLES } from '../utils/constants';
+import { Card, Btn, SH } from '../components/ui';
 
 export const NotifPanel = ({ notifs, readNotifsIds, deletedNotifsIds, user, onRead, onReadAll, onDelete, onDeleteAllRead }) => {
   const myNotifs = notifs.filter((n) => {
@@ -11,8 +10,15 @@ export const NotifPanel = ({ notifs, readNotifsIds, deletedNotifsIds, user, onRe
     return true;
   });
 
-  // Pas d'auto-marquage comme demandé par l'utilisateur
   const hasReadMessages = myNotifs.some(n => readNotifsIds.includes(n.id));
+
+  // Auto-marquage comme "lu" à l'ouverture de la vue
+  useEffect(() => {
+    const unreadIds = myNotifs.filter(n => !readNotifsIds.includes(n.id)).map(n => n.id);
+    if (unreadIds.length > 0) {
+      onReadAll(unreadIds);
+    }
+  }, [myNotifs, readNotifsIds, onReadAll]);
 
   return (
     <div>
@@ -51,4 +57,3 @@ export const NotifPanel = ({ notifs, readNotifsIds, deletedNotifsIds, user, onRe
     </div>
   );
 };
-

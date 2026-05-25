@@ -1,5 +1,10 @@
 import React from 'react';
 import { createClient } from '@supabase/supabase-js';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+import html2pdf from 'html2pdf.js';
+
 
 // ═══════════════════════════════ THEME & COLORS ═══════════════════════════════
 export const C = {
@@ -302,6 +307,7 @@ export const NAV = {
     { v: "dashboard", icon: "home", label: "Tableau de Bord" },
     { v: "daily", icon: "calendar", label: "Récap Journalier" },
     { v: "weekly", icon: "calendar", label: "Récap Hebdo" },
+    { v: "monthly_finance", icon: "chart", label: "Rapport Mensuel" },
     { v: "sunday", icon: "church", label: "Gestion Dimanche" },
     { v: "messages", icon: "send", label: "Envoyer Message" },
     { v: "report", icon: "fileText", label: "Générer Rapport Fin." },
@@ -324,4 +330,45 @@ export const NAV = {
     { v: "users", icon: "users", label: "Membres" },
     { v: "archives", icon: "archive", label: "Archives" },
   ],
-};
+};
+export const exportPDFFromElement = async (elementId, filename) => {
+  const el = document.getElementById(elementId);
+  if (!el) {
+    alert("Élément introuvable pour l'export.");
+    return;
+  }
+  const cleanFilename = filename.replace(/\s+/g, "_") + ".pdf";
+  const opt = {
+    margin: 10,
+    filename: cleanFilename,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  if (!Capacitor.isNativePlatform()) {
+    html2pdf().set(opt).from(el).save();
+    return;
+  }
+
+  // Version Mobile (Capacitor)
+  try {
+    const pdfBase64 = await html2pdf().set(opt).from(el).outputPdf('datauristring');
+    const base64Data = pdfBase64.split(',')[1];
+    
+    const savedFile = await Filesystem.writeFile({
+      path: cleanFilename,
+      data: base64Data,
+      directory: Directory.Cache
+    });
+
+    await Share.share({
+      title: 'Rapport PDF',
+      text: 'Voici le document PDF exporté',
+      url: savedFile.uri,
+    });
+  } catch (e) {
+    console.error("Erreur d'export PDF:", e);
+    alert("Erreur d'export : " + e.message);
+  }
+};

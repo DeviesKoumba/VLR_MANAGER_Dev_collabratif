@@ -34,6 +34,8 @@ import { ReportView } from './views/ReportView';
 import { SuperAdminDash } from './views/SuperAdminDash';
 import { Sidebar } from './views/Sidebar';
 import { ArchivesView } from './views/ArchivesView';
+import { FinanceMonthlyReport } from './views/FinanceMonthlyReport';
+import { SecretariatCumulativeReport } from './views/SecretariatCumulativeReport';
 export default function App() {
   const [user, setUser] = useState(null);
   const [view, setView] = useState("dashboard");
@@ -633,6 +635,7 @@ export default function App() {
       if (view === "dashboard") return <FinancierDashboard offerings={adminOfferings} onResetMonth={handleResetMonthFinances} />;
       if (view === "daily") return <FinancierRecap offerings={adminOfferings} period="daily" onDelete={handleDeleteOffering} onEdit={handleEditOffering} />;
       if (view === "weekly") return <FinancierRecap offerings={adminOfferings} period="weekly" onDelete={handleDeleteOffering} onEdit={handleEditOffering} />;
+      if (view === "monthly_finance") return <FinanceMonthlyReport offerings={adminOfferings} user={user} />;
       if (view === "sunday") return <SundayManagement offerings={adminOfferings} onAdd={handleAddOffering} isAdding={isAdding} activeCats={activeCats} onAddCat={handleAddCategory} onDelCat={handleDeleteCategory} />;
       if (view === "messages") return <SundaySendMessage onNotif={handleAddNotif} notifs={notifs} user={user} onDeleteNotif={handleDeleteNotif} onUpdateNotifDate={handleUpdateNotifDate} />;
       if (view === "report") return <ReportView offerings={adminOfferings} evang={adminEvang} members={members} user={user} type="financier" />;
@@ -646,6 +649,7 @@ export default function App() {
       if (view === "report") return <SecretariatGlobalRegister />;
       if (view === "messages") return <SendReminder onNotif={handleAddNotif} notifs={notifs} user={user} onDeleteNotif={handleDeleteNotif} onUpdateNotifDate={handleUpdateNotifDate} />;
       if (view === "group_reports") return <SecretariatGroupReportsView groupReports={adminGroupReports} onDelete={handleDeleteGroupReport} />;
+      if (view === "cumulative_report") return <SecretariatCumulativeReport evang={adminEvang} groupReports={adminGroupReports} />;
       if (view === "archives") return <ArchivesView archives={archives} user={user} onArchiveSecretariat={handleArchiveSecretariat} evang={evang} groupReports={groupReports} members={members} onDeleteArchive={handleDeleteArchive} />;
     }
     if (r === "super_admin") {
