@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">VLR MANAGER</string>
+    <string name="title_activity_main">VLR MANAGER</string>
+    <string name="package_name">com.eglisegms.app</string>
+    <string name="custom_url_scheme">com.eglisegms.app</string>
+</resources>

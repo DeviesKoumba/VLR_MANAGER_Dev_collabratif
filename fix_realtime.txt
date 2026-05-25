@@ -1,0 +1,14 @@
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = "https://enmfptrzmqjofgetcxnr.supabase.co";
+const supabaseKey = "sb_publishable_B7McHwaf5idAOF4LTWQqgQ_SWV52RZw";
+// We need the service role key to run SQL or we can just try rpc.
+// But we only have the publishable key. 
+// Can we enable realtime via JS API? No, it requires SQL.
+
+// Wait, the publishable key is sb_publishable...
+// If we can't run SQL, how can we fix this?
+// We can just remove the two tables from postgres_changes if we don't strictly need them in real-time for other users!
+// Or we can poll them?
+// Actually, activeCats doesn't change often. We can just fetch it on mount.
+// Let's remove them from postgres_changes to see if that fixes Realtime!
