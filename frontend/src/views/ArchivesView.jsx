@@ -203,7 +203,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
       <Card key={arch.id} style={{ marginBottom: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => toggleExpand(`m-${arch.id}`)}>
           <div>
-            <h4 style={{ margin: "0 0 4px", color: C.navy }}>{arch.typeArchive === "semaine" ? "📅" : "📆"} {arch.periode}</h4>
+            <h4 style={{ margin: "0 0 4px", color: C.navy }}>{(arch.data?.typeArchive || (arch.periode.includes("Semaine") ? "semaine" : "mois")) === "semaine" ? "📅" : "📆"} {arch.periode}</h4>
             <p style={{ margin: 0, fontSize: 12, color: C.textLight }}>QG: {arch.qg} · {new Date(arch.created_at).toLocaleDateString('fr-FR')}</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -343,7 +343,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
         ? <p style={{ textAlign: "center", marginTop: 40, color: C.textLight }}>Aucune archive trouvée.</p>
         : <div>{archivesDeLOnglet.map(arch => {
             if (arch.type === "finances") {
-              return arch.typeArchive === "semaine" ? renderWeekReport(arch) : renderMonthReport(arch);
+              return (arch.data?.typeArchive || (arch.periode.includes("Semaine") ? "semaine" : "mois")) === "semaine" ? renderWeekReport(arch) : renderMonthReport(arch);
             }
             return renderSecReport(arch);
           })}</div>

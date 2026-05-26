@@ -274,7 +274,8 @@ export default function App() {
       };
 
       const reportData = type === "semaine" ? buildWeekReport(rawData) : buildMonthReport(rawData);
-      const payload = { qg: utilisateur.qg, type: "finances", periode, typeArchive: type, data: reportData };
+      reportData.typeArchive = type;
+      const payload = { qg: utilisateur.qg, type: "finances", periode, data: reportData };
       await supabase.from("archives").insert([payload]);
 
       if (type === "mois") {
@@ -323,7 +324,7 @@ export default function App() {
       const periode = customName || (type === "semaine"
         ? `Semaine ${WK} - ${new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
         : new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
-      const payload = { qg: utilisateur.qg, type: "evangelisations", periode, typeArchive: type, data: { evangelisations: monthEvang, membres: monthMembers, rapportsGroupes: monthGroupReports, cultReports: monthCultReports } };
+      const payload = { qg: utilisateur.qg, type: "evangelisations", periode, data: { typeArchive: type, evangelisations: monthEvang, membres: monthMembers, rapportsGroupes: monthGroupReports, cultReports: monthCultReports } };
       await supabase.from("archives").insert([payload]);
       if (type === "mois") {
         await supabase.from("evang").update({ admin_archived: true }).eq("qg", utilisateur.qg);
