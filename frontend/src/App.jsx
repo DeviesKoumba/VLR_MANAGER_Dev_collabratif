@@ -282,8 +282,7 @@ export default function App() {
         await supabase.from("offerings").update({ admin_archived: true }).eq("qg", utilisateur.qg);
         setOffrandes((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, admin_archived: true } : o));
       } else {
-        await supabase.from("offerings").update({ admin_archived: true }).eq("qg", utilisateur.qg).eq("semaine", WK);
-        setOffrandes((p) => p.map(o => (o.qg === utilisateur.qg && o.semaine === WK) ? { ...o, admin_archived: true } : o));
+        // Le tableau ne doit pas se vider quand on cre une archive de semaine (demande utilisateur)
       }
       const { data: archData } = await supabase.from('archives').select('*');
       if (archData) setArchives(archData);
