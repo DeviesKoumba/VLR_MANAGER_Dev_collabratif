@@ -67,6 +67,133 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
     const jours = d.jours || [];
     const total = d.grandTotal || 0;
     const elId = `fin-${arch.id}`;
+    const txt = `🇲🇦 RAPPORT DES OFFRANDES DU QG ${arch.qg.toUpperCase()} 🇲🇦\n${arch.periode}\n\n` +
+      jours.map(j => `🇲🇦 ${j.jour.toUpperCase()} 🇲🇦\n` + j.offrandes.map(o => `  - ${o.type} : ${o.montant} dh = ${o.montant * 60} fcfa`).join("\n")).join("\n\n") +
+      `\n\n🇲🇦 RECOUVREMENT MAROC, ET LE QG ${arch.qg.toUpperCase()} 🇲🇦\nTOTAL SEMAINE : ${total} dh = ${total * 60} fcfa`;
+
+    return (
+      <Card key={arch.id} style={{ marginBottom: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", marginBottom: 10 }} onClick={() => toggleExpand(`m-${arch.id}`)}>
+          <div>
+            <h4 style={{ margin: "0 0 4px", color: C.navy }}>📅 {arch.periode}</h4>
+            <p style={{ margin: 0, fontSize: 12, color: C.textLight }}>QG: {arch.qg} · {jours.length} jour(s) · {new Date(arch.created_at).toLocaleDateString('fr-FR')}</p>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
+            <Icon name={elementsDeplies[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
+          </div>
+        </div>
+        {elementsDeplies[`m-${arch.id}`] && (
+          <div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
+              <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp</button>
+              <button onClick={() => exportPDF(elId, `Rapport_Semaine_${arch.periode}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📄 PDF</button>
+            </div>
+            <div id={elId}>
+              <h5 style={{ margin: "0 0 12px", color: C.navy, textAlign: "center" }}>RAPPORT SEMAINE — {arch.periode} — QG: {arch.qg}</h5>
+              {jours.map((jour, i) => (
+                <div key={i} style={{ background: C.bgLight || "#F9F9F9", borderRadius: 8, padding: 10, marginBottom: 8 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+                    <strong style={{ color: C.navy }}>📅 {jour.jour}</strong>
+                    <strong style={{ color: C.gold }}>{fmtM(jour.total)}</strong>
+                  </div>
+                  {jour.offrandes.map((o, j) => (
+                    <div key={j} style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", borderBottom: `1px solid ${C.border}`, fontSize: 13 }}>
+                      <span style={{ color: C.textMid }}>{o.type}{o.donateur ? ` — ${o.donateur}` : ""}</span>
+                      <span style={{ fontWeight: 600 }}>{fmtM(o.montant)}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px", background: C.navy, borderRadius: 8, marginTop: 8 }}>
+                <strong style={{ color: "#fff" }}>💎 TOTAL SEMAINE</strong>
+                <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
+              </div>
+            </div>
+          </div>
+        )}
+      </Card>
+    );
+  };
+
+  // RENDER: Rapport Mois Finances
+  const renderMonthReport = (arch) => {
+    const d = arch.data || {};
+    const semaines = d.semaines || [];
+    const total = d.grandTotal || 0;
+    const elId = `fin-${arch.id}`;
+    const txt = `🇲🇦 RAPPORT DES OFFRANDES DU QG ${arch.qg.toUpperCase()} 🇲🇦\n${arch.periode}\n\n` +
+      semaines.map(s => `🇲🇦 ${s.semaine.toUpperCase()} 🇲🇦\n` +
+        (s.jours || []).map(j => `  ${j.jour} : ${j.total} dh = ${j.total * 60} fcfa`).join("\n")
+      ).join("\n\n") +
+      `\n\n🇲🇦 RECOUVREMENT MAROC, ET LE QG ${arch.qg.toUpperCase()} 🇲🇦\nTOTAL MOIS : ${total} dh = ${total * 60} fcfa`;
+
+    return (
+      <Card key={arch.id} style={{ marginBottom: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", marginBottom: 10 }} onClick={() => toggleExpand(`m-${arch.id}`)}>
+          <div>
+            <h4 style={{ margin: "0 0 4px", color: C.navy }}>📆 {arch.periode}</h4>
+            <p style={{ margin: 0, fontSize: 12, color: C.textLight }}>QG: {arch.qg} · {semaines.length} semaine(s) · {new Date(arch.created_at).toLocaleDateString('fr-FR')}</p>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
+            <Icon name={elementsDeplies[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
+          </div>
+        </div>
+        {elementsDeplies[`m-${arch.id}`] && (
+          <div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
+              <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp</button>
+              <button onClick={() => exportPDF(elId, `Rapport_Mois_${arch.periode}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📄 PDF</button>
+            </div>
+            <div id={elId}>
+              <h5 style={{ margin: "0 0 12px", color: C.navy, textAlign: "center" }}>RAPPORT MENSUEL — {arch.periode} — QG: {arch.qg}</h5>
+              {semaines.map((sem, i) => (
+                <div key={i} style={{ background: C.bgLight || "#F9F9F9", borderRadius: 8, padding: 10, marginBottom: 8 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, cursor: "pointer" }} onClick={() => toggleExpand(`s-${arch.id}-${i}`)}>
+                    <strong style={{ color: C.navy }}>📆 {sem.semaine}</strong>
+                    <div style={{ display: "flex", gap: 10 }}>
+                      <strong style={{ color: C.gold }}>{fmtM(sem.total)}</strong>
+                      <Icon name={elementsDeplies[`s-${arch.id}-${i}`] ? "chevronUp" : "chevronDown"} size={14} />
+                    </div>
+                  </div>
+                  {elementsDeplies[`s-${arch.id}-${i}`] && (sem.jours || []).map((jour, j) => (
+                    <div key={j} style={{ background: C.white, borderRadius: 6, padding: 8, marginBottom: 6, border: `1px solid ${C.border}` }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                        <strong style={{ fontSize: 13, color: C.navy }}>📅 {jour.jour}</strong>
+                        <span style={{ color: C.gold, fontWeight: 600 }}>{fmtM(jour.total)}</span>
+                      </div>
+                      {jour.offrandes.map((o, k) => (
+                        <div key={k} style={{ display: "flex", justifyContent: "space-between", padding: "3px 0", fontSize: 12, color: C.textMid }}>
+                          <span>{o.type}{o.donateur ? ` — ${o.donateur}` : ""}</span>
+                          <span style={{ fontWeight: 600 }}>{fmtM(o.montant)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              ))}
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 16px", background: C.navy, borderRadius: 8, marginTop: 8 }}>
+                <strong style={{ color: "#fff" }}>💎 TOTAL MOIS</strong>
+                <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
+              </div>
+            </div>
+          </div>
+        )}
+      </Card>
+    );
+  };
+
+  // RENDER: Rapport Secrétariat (semaine ou mois) - détails complets
+  const renderSecReport = (arch) => {
+    const isOld = Array.isArray(arch.data);
+    const d = isOld ? { evang: arch.data, members: [], groupReports: [], cultReports: [] } : (arch.data || {});
+    const evangList = d.evang || [];
+    const pgfcList = d.groupReports || [];
+    const cultList = d.cultReports || [];
+    const membersList = d.members || [];
+    const elId = `sec-${arch.id}`;
+
     const txt = `🇲🇦 RAPPORT SECRÉTARIAT DU QG ${arch.qg.toUpperCase()} 🇲🇦\n${arch.periode}\n\n` +
       (cultList.length > 0 ? `🗓️ *CULTES 120 (${cultList.length})*\n` + cultList.map(r => `  - ${r.date}: Arrivée=${r.effectif_arrive || 0} / Départ=${r.effectif_depart || 0} | Conv: ${r.conversions || 0} | Rédédicace: ${r.rededications || 0}`).join("\n") + "\n\n" : "") +
       (pgfcList.length > 0 ? `👥 *RAPPORTS PGFC (${pgfcList.length})*\n` + pgfcList.map(r => `  - ${r.date} | ${r.userName}: ${r.sujet || "—"} | Présences: ${r.presences || 0} | Offrandes: ${r.offrandes || 0} MAD`).join("\n") + "\n\n" : "") +
