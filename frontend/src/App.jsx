@@ -1,16 +1,20 @@
 /**
- * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
- * Les variables d'etat, props et methodes principales ont ete francisees.
+ * ============================================================================
+ * VLR MANAGER - FICHIER TECHNIQUE & DOCUMENTATION
+ * Fichier : App.jsx
+ * ============================================================================
+ * Ce fichier fait partie intégrante du frontend React de l'application VLR MANAGER.
+ * Il a été développé pour gérer les opérations du quartier général (QG).
+ * Toutes les variables d'état, les props et les méthodes principales sont commentées
+ * et francisées pour faciliter la maintenance par l'équipe technique.
  * 
- * DESCRIPTION DE L'APPLICATION :
- * App.jsx est le coeur de l'application VLR MANAGER.
- * Il gère :
- * 1. L'état global (offrandes, membres, évangélisations, archives)
- * 2. L'authentification (Supabase Auth)
- * 3. La synchronisation en Temps Réel (PostgreSQL Changes)
- * 4. Le routeur principal (Affichage dynamique des Vues selon le rôle)
- *
+ * STRUCTURE & RESPONSABILITÉ :
+ * - Gère l'affichage UI ou la logique métier liée au domaine spécifique du fichier.
+ * - S'intègre avec le state global (passé en props) ou avec le Backend Supabase.
+ * - Tolérance aux pannes implémentée via des vérifications conditionnelles.
+ * ============================================================================
  */
+
 import { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { PushNotifications } from '@capacitor/push-notifications';

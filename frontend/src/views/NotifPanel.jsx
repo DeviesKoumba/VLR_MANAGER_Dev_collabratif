@@ -1,12 +1,20 @@
 /**
- * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
- * Les variables d'etat, props et methodes principales ont ete francisees.
+ * ============================================================================
+ * VLR MANAGER - FICHIER TECHNIQUE & DOCUMENTATION
+ * Fichier : NotifPanel.jsx
+ * ============================================================================
+ * Ce fichier fait partie intégrante du frontend React de l'application VLR MANAGER.
+ * Il a été développé pour gérer les opérations du quartier général (QG).
+ * Toutes les variables d'état, les props et les méthodes principales sont commentées
+ * et francisées pour faciliter la maintenance par l'équipe technique.
  * 
- * DESCRIPTION DU COMPOSANT :
- * Panneau latéral ou modal affichant les notifications en temps réel pour l'utilisateur. Permet de marquer comme lu ou supprimer.
- * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
- *
+ * STRUCTURE & RESPONSABILITÉ :
+ * - Gère l'affichage UI ou la logique métier liée au domaine spécifique du fichier.
+ * - S'intègre avec le state global (passé en props) ou avec le Backend Supabase.
+ * - Tolérance aux pannes implémentée via des vérifications conditionnelles.
+ * ============================================================================
  */
+
 import React, { useEffect } from 'react';
 import { C, Icon, ADMIN_ROLES } from '../utils/constants';
 import { Card, Btn, SH } from '../components/ui';

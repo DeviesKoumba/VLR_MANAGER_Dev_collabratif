@@ -1,12 +1,20 @@
 /**
- * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
- * Les variables d'etat, props et methodes principales ont ete francisees.
+ * ============================================================================
+ * VLR MANAGER - FICHIER TECHNIQUE & DOCUMENTATION
+ * Fichier : SundayManagement.jsx
+ * ============================================================================
+ * Ce fichier fait partie intégrante du frontend React de l'application VLR MANAGER.
+ * Il a été développé pour gérer les opérations du quartier général (QG).
+ * Toutes les variables d'état, les props et les méthodes principales sont commentées
+ * et francisées pour faciliter la maintenance par l'équipe technique.
  * 
- * DESCRIPTION DU COMPOSANT :
- * Interface de saisie et de suivi du rapport de culte dominical (Arrivées, Départs, Conversions, Redédicaces).
- * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
- *
+ * STRUCTURE & RESPONSABILITÉ :
+ * - Gère l'affichage UI ou la logique métier liée au domaine spécifique du fichier.
+ * - S'intègre avec le state global (passé en props) ou avec le Backend Supabase.
+ * - Tolérance aux pannes implémentée via des vérifications conditionnelles.
+ * ============================================================================
  */
+
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TYPES, SUNDAY_TYPES, ALL_FINANCIAL_TYPES, DAYS, ADMIN_ROLES, safeJSONParse, fmtM, copyToClipboard, fallbackCopy, roleName, roleColor, NAV } from '../utils/constants';
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
@@ -86,4 +94,3 @@ export const SundayManagement = ({ offrandes, onAdd, ajoutEnCours, categoriesAct
     </div>
   );
 };
-

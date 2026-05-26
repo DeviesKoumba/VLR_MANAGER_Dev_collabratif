@@ -1,8 +1,20 @@
 /**
- * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
- * Les variables d'etat, props et methodes principales ont ete francisees.
- *
+ * ============================================================================
+ * VLR MANAGER - FICHIER TECHNIQUE & DOCUMENTATION
+ * Fichier : constants.jsx
+ * ============================================================================
+ * Ce fichier fait partie intégrante du frontend React de l'application VLR MANAGER.
+ * Il a été développé pour gérer les opérations du quartier général (QG).
+ * Toutes les variables d'état, les props et les méthodes principales sont commentées
+ * et francisées pour faciliter la maintenance par l'équipe technique.
+ * 
+ * STRUCTURE & RESPONSABILITÉ :
+ * - Gère l'affichage UI ou la logique métier liée au domaine spécifique du fichier.
+ * - S'intègre avec le state global (passé en props) ou avec le Backend Supabase.
+ * - Tolérance aux pannes implémentée via des vérifications conditionnelles.
+ * ============================================================================
  */
+
 import React from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { Capacitor } from '@capacitor/core';
