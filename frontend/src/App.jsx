@@ -630,7 +630,7 @@ export default function App() {
       />
     );
 
-    if (r === "utilisateur") {
+    if (r === "utilisateur" || r === "user") {
       if (vueActive === "dashboard") return <UserAppDashboard utilisateur={utilisateur} offrandes={offrandes} />;
       if (vueActive === "offrandes") return <OfferingForm utilisateur={utilisateur} offrandes={offrandes} onAdd={gererAjoutOffrande} ajoutEnCours={ajoutEnCours} categoriesActives={categoriesActives} />;
       if (vueActive === "evangelizations") return <EvangelizationUserView utilisateur={utilisateur} evangelisations={evangelisations} onAdd={handleAddEvang} ajoutEnCours={ajoutEnCours} />;
