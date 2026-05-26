@@ -51,7 +51,6 @@ import { ReportView } from './views/ReportView';
 import { SuperAdminDash } from './views/SuperAdminDash';
 import { Sidebar } from './views/Sidebar';
 import { ArchivesView } from './views/ArchivesView';
-import { FinanceMonthlyReport } from './views/FinanceMonthlyReport';
 import { SecretariatCumulativeReport } from './views/SecretariatCumulativeReport';
 export default function App() {
   const [utilisateur, setUtilisateur] = useState(null);
