@@ -94,6 +94,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
         {elementsDeplies[`m-${arch.id}`] && (
           <div>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
+              {onDeleteArchive && <button onClick={(e) => { e.stopPropagation(); onDeleteArchive(arch.id); }} style={{ background: C.danger || "#DC2626", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>🗑️ Supprimer</button>}
               <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp</button>
               <button onClick={() => exportPDF(elId, `Rapport_Semaine_${arch.periode}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📄 PDF</button>
             </div>
@@ -163,6 +164,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
         {elementsDeplies[`m-${arch.id}`] && (
           <div>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
+              {onDeleteArchive && <button onClick={(e) => { e.stopPropagation(); onDeleteArchive(arch.id); }} style={{ background: C.danger || "#DC2626", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>🗑️ Supprimer</button>}
               <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp</button>
               <button onClick={() => exportPDF(elId, `Rapport_Mois_${arch.periode}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📄 PDF</button>
             </div>
@@ -217,6 +219,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
         {elementsDeplies[`m-${arch.id}`] && (
           <div style={{ marginTop: 12 }}>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
+              {onDeleteArchive && <button onClick={(e) => { e.stopPropagation(); onDeleteArchive(arch.id); }} style={{ background: C.danger || "#DC2626", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>🗑️ Supprimer</button>}
               <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp résumé</button>
               <button onClick={() => exportPDF(elId, `Secretariat_${arch.periode}`)} style={{ background: C.navy, color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📄 PDF complet</button>
             </div>
