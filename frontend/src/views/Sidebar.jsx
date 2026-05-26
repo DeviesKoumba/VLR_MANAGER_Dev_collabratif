@@ -20,8 +20,12 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const Sidebar = ({ utilisateur, vueActive, setVueActive, notifCount, onLogout, estEnLigne, estSurMobile, isOpen, setIsOpen, rapportsGroupes, evangelisations, seenEvangCount, onViewEvang }) => {
   const items = NAV[utilisateur.role] || NAV.utilisateur;
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div className="no-print" style={{ width: 260, minWidth: 260, flex: "0 0 260px", background: C.navyDark, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto", borderRight: `1px solid ${C.navy}`, position: estSurMobile ? "fixed" : "relative", left: estSurMobile ? (isOpen ? 0 : -260) : 0, top: 0, zIndex: 1000, transition: "left 0.3s ease-in-out" }}>
       <div style={{ padding: "24px 20px", borderBottom: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>

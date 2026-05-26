@@ -25,6 +25,9 @@ export const Card = ({ children, style = {} }) => (
   </div>
 );
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const StatCard = ({ label, value, icon, color = C.gold, sub, onClick }) => (
   <div
     className="no-print"
@@ -54,6 +57,9 @@ export const StatCard = ({ label, value, icon, color = C.gold, sub, onClick }) =
   </div>
 );
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const Btn = ({ children, onClick, variant = "primary", size = "md", disabled = false, full = false, style = {}, type = "button" }) => {
   const vs = {
     primary: { bg: C.navy, cl: C.white },
@@ -66,6 +72,7 @@ export const Btn = ({ children, onClick, variant = "primary", size = "md", disab
   const ss = { sm: { p: "6px 14px", fs: 12 }, md: { p: "10px 20px", fs: 14 } };
   const v = vs[variant] || vs.primary, s = ss[size] || ss.md;
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <button
       type={type}
@@ -81,6 +88,9 @@ export const Btn = ({ children, onClick, variant = "primary", size = "md", disab
   );
 };
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const Inp = ({ label, value, onChange, type = "text", placeholder = "", required = false, style = {}, suffix = null }) => (
   <div style={{ marginBottom: 16, position: "relative", ...style }}>
     {label && <label style={{ display: "block", fontSize: 13, color: C.textMid, marginBottom: 6, fontWeight: 500 }}>{label} {required && <span style={{ color: C.danger }}>*</span>}</label>}
@@ -92,6 +102,9 @@ export const Inp = ({ label, value, onChange, type = "text", placeholder = "", r
   </div>
 );
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const Sel = ({ label, value, onChange, options, required = false }) => (
   <div style={{ marginBottom: 16 }}>
     {label && <label style={{ display: "block", fontSize: 13, color: C.textMid, marginBottom: 6, fontWeight: 500 }}>{label} {required && <span style={{ color: C.danger }}>*</span>}</label>}
@@ -106,6 +119,9 @@ export const Sel = ({ label, value, onChange, options, required = false }) => (
   </div>
 );
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const Tbl = ({ headers, rows, emptyMsg = "Aucune donnée" }) => (
   <div style={{ overflowX: "auto" }}>
     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
@@ -122,6 +138,9 @@ export const Tbl = ({ headers, rows, emptyMsg = "Aucune donnée" }) => (
   </div>
 );
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const SH = ({ title, sub }) => (
   <div className="no-print" style={{ marginBottom: 24 }}>
     <h2 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: C.text }}>{title}</h2>

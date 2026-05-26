@@ -20,7 +20,11 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const SecretariatGroupReportsView = ({ rapportsGroupes, onDelete }) => {
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Rapports Petit Groupe (PGFC)" sub="Suivi des cellules et des nouvelles personnes" />

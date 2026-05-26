@@ -20,7 +20,11 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const MembersView = ({ membres, onAdd, ajoutEnCours }) => {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [form, setForm] = useState({ nom: "", prenom: "", responsabilite: "", tel: "", profession: "", dateNaissance: "", lieuResidence: "" });
 
   const submit = () => {
@@ -29,6 +33,7 @@ export const MembersView = ({ membres, onAdd, ajoutEnCours }) => {
     setForm({ nom: "", prenom: "", responsabilite: "", tel: "", profession: "", dateNaissance: "", lieuResidence: "" });
   };
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
       <Card>

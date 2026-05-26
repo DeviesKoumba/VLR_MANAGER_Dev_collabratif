@@ -20,13 +20,18 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const SecretariatControlReport = ({ utilisateur, onToast }) => {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [form, setForm] = useState({
     predicateur: "", responsabilite: "Compagnon d’œuvre", theme: "", texte_base: "",
     livre: "", respect: "Oui", actuel: "0", mobilise: "0", arrive: "0", global: "0",
     validePar: ""
   });
   
+  // 📦 État local (State) : Variables réactives de l'interface
   const [nouveauxList, setNouveauxList] = useState([]);
   const [newPerson, setNewPerson] = useState({ nom: "", contact: "", quartier: "", invitePar: "" });
 
@@ -60,6 +65,7 @@ export const SecretariatControlReport = ({ utilisateur, onToast }) => {
     }
   };
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <Card>
       <h3>Modèle Rapport de Contrôle du Culte 120 QG</h3>

@@ -20,9 +20,13 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const UserAppDashboard = ({ utilisateur, offrandes }) => {
   const mine = offrandes.filter((o) => o.userId === utilisateur.id && o.semaine === WK && !o.user_archived);
   const total = mine.reduce((s, o) => s + o.montant, 0);
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title={`Bonjour, ${utilisateur.nom}`} sub={`Semaine active : ${WK}`} />
@@ -36,6 +40,7 @@ export const UserAppDashboard = ({ utilisateur, offrandes }) => {
         {DAYS.map((jour) => {
           const jo = mine.filter((o) => o.jour === jour);
           if (jo.length === 0) return null;
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
           return (
             <div key={jour} style={{ marginBottom: 12, padding: "12px 16px", background: C.bg, borderRadius: 8 }}>
               <div style={{ fontWeight: 600, color: C.navy, marginBottom: 8 }}>{jour}</div>

@@ -20,8 +20,12 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const EvangelizationUserView = ({ utilisateur, evangelisations, onAdd, ajoutEnCours }) => {
   evangelisations = evangelisations.filter(e => !e.user_archived);
+  // 📦 État local (State) : Variables réactives de l'interface
   const [form, setForm] = useState({ nom: "", prenom: "", nationalite: "", lieuResidence: "", lieuEvang: "", tel: "" });
 
   const submit = () => {
@@ -32,6 +36,7 @@ export const EvangelizationUserView = ({ utilisateur, evangelisations, onAdd, aj
 
   const myEvang = evangelisations.filter(e => e.userId === utilisateur.id);
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Évangélisation" sub="Enregistrez les âmes que vous avez gagnées au Seigneur" />

@@ -19,7 +19,11 @@ import React, { useState } from 'react';
 import { exportPDFFromElement, C, getActiveWeek, WK } from '../utils/constants';
 import { Card, StatCard, Btn, Sel, SH } from '../components/ui';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const SecretariatCumulativeReport = ({ evangelisations, rapportsGroupes }) => {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [period, setPeriod] = useState("weekly"); // "weekly" ou "monthly"
 
   const currentMonthDate = new Date();
@@ -62,6 +66,7 @@ export const SecretariatCumulativeReport = ({ evangelisations, rapportsGroupes }
 
   const triggerPrint = () => { exportPDFFromElement("print-secretariat", `Rapport_Secretariat_${period}_${new Date().getTime()}`); };
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Rapports Cumulés (Secrétariat)" />

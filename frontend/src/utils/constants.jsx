@@ -49,6 +49,9 @@ export const C = {
   purpleBg: "#EDE9FE",
 };
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const QG_LIST = ["Fès", "Rabat", "Meknès", "Casablanca"];
 
 // ═══════════════════════════════ SVG ICONS SYSTEM ═══════════════════════════════
@@ -210,6 +213,9 @@ export const ICON_PATHS = {
   )
 };
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const Icon = ({ name, size = 18, color = "currentColor", strokeWidth = 2, style }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, ...style }}>
     {ICON_PATHS[name]}
@@ -218,13 +224,22 @@ export const Icon = ({ name, size = 18, color = "currentColor", strokeWidth = 2,
 
 // ═══════════════════════════════ CONFIGURATION SUPABASE ═══════════════════════════════
 export const supabaseUrl = "https://enmfptrzmqjofgetcxnr.supabase.co";
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const supabaseKey = "sb_publishable_B7McHwaf5idAOF4LTWQqgQ_SWV52RZw";
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {
     persistSession: false
   }
 });
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const getActiveWeek = () => {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
@@ -234,11 +249,20 @@ export const getActiveWeek = () => {
   return `S${week}-${d.getFullYear()}`;
 };
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const WK = getActiveWeek();
 
 // Listes complètes des types d'offrandes pour les formulaires et les rapports
 export const WEDNESDAY_TYPES = ["Compassion", "Vie", "1ère Offrande", "2ème Offrande", "Pièces", "Dîmes", "Soutiens"];
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const SUNDAY_TYPES = ["Vie", "Compassion", "1ère Offrande", "2ème Offrande", "Galates 6:6", "Dîmes", "Soutiens", "Anakarios"];
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const ALL_FINANCIAL_TYPES = [
   ...new Set([
     ...WEDNESDAY_TYPES, ...SUNDAY_TYPES, "Offrande standard", "Offrande de prière", 
@@ -247,12 +271,19 @@ export const ALL_FINANCIAL_TYPES = [
   ])
 ];
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 
 // Rôles considérés comme "administrateurs" — ne reçoivent PAS les messages fidèles
 export const ADMIN_ROLES = ["admin_financier", "admin_secretariat", "super_admin"];
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const safeJSONParse = (key, fallback) => {
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
   try {
     const item = localStorage.getItem(key);
     const parsed = item ? JSON.parse(item) : fallback;
@@ -266,6 +297,9 @@ export const safeJSONParse = (key, fallback) => {
 // Fonction de conversion et d'affichage simultané DH et FCFA
 export const fmtM = (dh) => `${new Intl.NumberFormat("fr-FR").format(dh)} dhs = ${new Intl.NumberFormat("fr-FR").format(dh * 60)} fcfa`;
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const copyToClipboard = (text, onToast) => {
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(text).then(() => {
@@ -275,16 +309,23 @@ export const copyToClipboard = (text, onToast) => {
     fallbackCopy(text, onToast);
   }
 };
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const fallbackCopy = (text, onToast) => {
   const textArea = document.createElement("textarea");
   textArea.value = text;
   textArea.style.position = "fixed"; textArea.style.left = "-999999px";
   document.body.appendChild(textArea);
   textArea.focus(); textArea.select();
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
   try { document.execCommand('copy'); if (onToast) onToast("📋 Texte copié !"); } catch (err) { if (onToast) onToast("❌ Échec de copie."); }
   document.body.removeChild(textArea);
 };
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const roleName = (r) =>
   ({
     utilisateur: "Fidèle",
@@ -294,6 +335,9 @@ export const roleName = (r) =>
     super_admin: "Super Admin",
   }[r] || r);
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const roleColor = (r) =>
   ({
     utilisateur: C.info,
@@ -303,6 +347,9 @@ export const roleColor = (r) =>
     super_admin: C.danger,
   }[r] || C.text);
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const NAV = {
   utilisateur: [
     { v: "dashboard", icon: "home", label: "Accueil" },
@@ -347,6 +394,9 @@ export const NAV = {
     { v: "archives", icon: "archive", label: "Archives" },
   ],
 };
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const exportPDFFromElement = async (elementId, filename) => {
   const el = document.getElementById(elementId);
   if (!el) {

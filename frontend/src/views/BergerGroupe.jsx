@@ -20,14 +20,20 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const BergerGroupe = ({ utilisateur, offrandes, onAdd, ajoutEnCours, categoriesActives }) => {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [jour, setJour] = useState("Samedi");
   const defaultCats = ["Vie", "Compassion", "1ère Offrande", "2ème Offrande"];
   const optionsDim = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : defaultCats;
+  // 📦 État local (State) : Variables réactives de l'interface
   const [catDimanche, setCatDimanche] = useState(optionsDim[0] || "");
   const [montant, setMontant] = useState("");
   const isDimanche = jour === "Dimanche";
 
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     if (optionsDim.length > 0 && !optionsDim.includes(catDimanche)) {
       setCatDimanche(optionsDim[0]);
@@ -44,6 +50,7 @@ export const BergerGroupe = ({ utilisateur, offrandes, onAdd, ajoutEnCours, cate
     });
     setMontant("");
   };
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title={`Gestions des Offrandes PGFC: ${utilisateur.groupe}`} sub="Uniquement Samedi et Dimanche" />

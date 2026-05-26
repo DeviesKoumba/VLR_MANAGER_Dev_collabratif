@@ -20,6 +20,9 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const ROLE_CODES = {
   berger: "BERGER-2026",
   admin_financier: "FINANCE-2026",
@@ -27,7 +30,11 @@ export const ROLE_CODES = {
   super_admin: "SUPER_ADMIN-2026"
 };
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const Login = ({ onAuthSuccess, onToast }) => {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,6 +49,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
   const [showPwd, setShowPwd] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!navigator.onLine) {
@@ -51,6 +59,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
     setLoading(true);
     setErrorDetails("");
 
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       if (isSignUp) {
         if (role !== "utilisateur" && secretCode !== ROLE_CODES[role]) {
@@ -105,6 +114,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
     }
   };
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div style={{ minHeight: "100vh", background: `linear-gradient(135deg, ${C.navyDark} 0%, ${C.navy} 50%, ${C.navyLight} 100%)`, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <div style={{ width: "100%", maxWidth: 480 }}>

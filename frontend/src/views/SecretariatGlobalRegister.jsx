@@ -20,8 +20,13 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const SecretariatGlobalRegister = () => {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [reports, setReports] = useState([]);
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     const load = async () => {
       const { data } = await supabase.from("cult_reports").select("*").order("id", { ascending: false });
@@ -30,6 +35,7 @@ export const SecretariatGlobalRegister = () => {
     load();
   }, []);
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleDeleteCultReport = async (id) => {
     if (window.confirm("Supprimer ce rapport ?")) {
       await supabase.from("cult_reports").update({ admin_archived: true }).eq("id", id);
@@ -37,6 +43,7 @@ export const SecretariatGlobalRegister = () => {
     }
   };
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Registre Global des Cultes (120 QG)" sub="Copiez chaque rapport pour l'envoyer au siège" />

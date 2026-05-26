@@ -19,6 +19,9 @@ import React, { useEffect } from 'react';
 import { C, Icon, ADMIN_ROLES } from '../utils/constants';
 import { Card, Btn, SH } from '../components/ui';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const NotifPanel = ({ notifications, idsNotifsLues, idsNotifsSupprimees, utilisateur, onRead, onReadAll, onDelete, onDeleteAllRead }) => {
   const mesNotifications = notifications.filter((n) => {
     if (n.userId !== "all" && n.userId !== utilisateur.id) return false;
@@ -37,6 +40,7 @@ export const NotifPanel = ({ notifications, idsNotifsLues, idsNotifsSupprimees, 
     }
   }, [mesNotifications, idsNotifsLues, onReadAll]);
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Notifications Générales" />
@@ -52,6 +56,7 @@ export const NotifPanel = ({ notifications, idsNotifsLues, idsNotifsSupprimees, 
         {mesNotifications.length === 0 ? <p style={{ color: C.textMid }}>Aucune notification récente.</p> :
           mesNotifications.map((n) => {
             const isRead = idsNotifsLues.includes(n.id);
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
             return (
               <div key={n.id} style={{ padding: "16px", borderBottom: `1px solid ${C.border}`, background: isRead ? "transparent" : C.infoBg, borderRadius: 8, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>

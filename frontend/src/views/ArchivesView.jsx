@@ -20,8 +20,12 @@ import { supabase, exportPDFFromElement, C, QG_LIST, ICON_PATHS, Icon, getActive
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecretariat, offerings = [], evang = [], groupReports = [], members = [], onDeleteArchive }) => {
   const ongletParDefaut = utilisateur.role === "admin_secretariat" ? "secretariat" : "finances";
+  // 📦 État local (State) : Variables réactives de l'interface
   const [ongletActif, setOngletActif] = useState(ongletParDefaut);
   const [recherche, setRecherche] = useState("");
   const [elementsDeplies, setElementsDeplies] = useState({});
@@ -44,6 +48,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
     return a.periode.toLowerCase().includes(s) || JSON.stringify(a.data).toLowerCase().includes(s);
   });
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererCreationArchive = () => {
     if (!nomArchive.trim()) { alert("Veuillez donner un nom à cette archive."); return; }
     if (ongletActif === "finances" && onArchive) onArchive(typeArchive, nomArchive.trim());
@@ -58,6 +63,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
   };
 
   const copyWhatsApp = (text) => {
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       const ta = document.createElement("textarea");
       ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
@@ -79,6 +85,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
       jours.map(j => `🇲🇦 ${j.jour.toUpperCase()} 🇲🇦\n` + j.offrandes.map(o => `  - ${o.type} : ${o.montant} dh = ${o.montant * 60} fcfa`).join("\n")).join("\n\n") +
       `\n\n🇲🇦 RECOUVREMENT MAROC, ET LE QG ${arch.qg.toUpperCase()} 🇲🇦\nTOTAL SEMAINE : ${total} dh = ${total * 60} fcfa`;
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
     return (
       <Card key={arch.id} style={{ marginBottom: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", marginBottom: 10 }} onClick={() => toggleExpand(`m-${arch.id}`)}>
@@ -105,6 +112,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
               
               {["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"].map(j => {
                 const dayData = jours.find(d => d.jour === j);
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
                 return (
                   <div key={j} style={{ marginBottom: 16 }}>
                     <h4 style={{ margin: "4px 0", textTransform: "uppercase" }}>- *{j.toUpperCase()}*</h4>
@@ -149,6 +157,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
       ).join("\n\n") +
       `\n\n🇲🇦 RECOUVREMENT MAROC, ET LE QG ${arch.qg.toUpperCase()} 🇲🇦\nTOTAL MOIS : ${total} dh = ${total * 60} fcfa`;
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
     return (
       <Card key={arch.id} style={{ marginBottom: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", marginBottom: 10 }} onClick={() => toggleExpand(`m-${arch.id}`)}>
@@ -204,6 +213,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
       (pgfcList.length > 0 ? `👥 *RAPPORTS PGFC (${pgfcList.length})*\n` + pgfcList.map(r => `  - ${r.date} | ${r.userName}: ${r.sujet || "—"} | Présences: ${r.presences || 0} | Offrandes: ${r.offrandes || 0} MAD`).join("\n") + "\n\n" : "") +
       (evangList.length > 0 ? `🌍 *ÉVANGÉLISATIONS (${evangList.length})*\n` + evangList.map(e => `  - ${e.date}: ${e.userName} ➔ ${e.nom || ""} ${e.prenom || ""}`).join("\n") : "");
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
     return (
       <Card key={arch.id} style={{ marginBottom: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => toggleExpand(`m-${arch.id}`)}>
@@ -308,6 +318,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
   const canArchive = (ongletActif === "finances" && peutVoirFinances && !!onArchive) || (ongletActif === "secretariat" && peutVoirSecretariat && !!onArchiveSecretariat);
   const currentCount = ongletActif === "finances" ? currentFinancesCount : currentSecretariatCount;
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Archives" sub="Consultation et gestion des archives" />
@@ -349,6 +360,7 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
         ? <p style={{ textAlign: "center", marginTop: 40, color: C.textLight }}>Aucune archive trouvée.</p>
         : <div>{archivesDeLOnglet.map(arch => {
             if (arch.type === "finances") {
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
               return (arch.data?.typeArchive || (arch.periode.includes("Semaine") ? "semaine" : "mois")) === "semaine" ? renderWeekReport(arch) : renderMonthReport(arch);
             }
             return renderSecReport(arch);

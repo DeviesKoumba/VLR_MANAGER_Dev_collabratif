@@ -20,7 +20,11 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const SecretariatDashboard = ({ evangelisations, membres, onResetMonth }) => {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [period, setPeriod] = useState("Mois");
   const [showEvang, setShowEvang] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
@@ -45,6 +49,7 @@ export const SecretariatDashboard = ({ evangelisations, membres, onResetMonth })
   const fEvang = filterData(evangelisations);
   const fMembers = filterData(membres);
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 16, flexWrap: "wrap", gap: 16 }}>

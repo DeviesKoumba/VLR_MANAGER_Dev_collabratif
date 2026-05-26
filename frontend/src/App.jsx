@@ -52,10 +52,15 @@ import { SuperAdminDash } from './views/SuperAdminDash';
 import { Sidebar } from './views/Sidebar';
 import { ArchivesView } from './views/ArchivesView';
 import { SecretariatCumulativeReport } from './views/SecretariatCumulativeReport';
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export default function App() {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [utilisateur, setUtilisateur] = useState(null);
   const [vueActive, setVueActive] = useState("dashboard");
 
+  // 📦 État local (State) : Variables réactives de l'interface
   const [offrandes, setOffrandes] = useState([]);
   const [rapportsGroupes, setRapportsGroupes] = useState([]);
   const [archives, setArchives] = useState([]);
@@ -65,10 +70,12 @@ export default function App() {
   // 🟢 CORRECTION INITIALISATION VIDE (Evite le clignotement)
   const [notifications, setNotifications] = useState([]);
 
+  // 📦 État local (State) : Variables réactives de l'interface
   const [idsNotifsLues, setIdsNotifsLues] = useState([]);
   const [lastSeenEvangCount, setLastSeenEvangCount] = useState(() => parseInt(localStorage.getItem('gms_seen_evang') || '0', 10));
   const [idsNotifsSupprimees, setIdsNotifsSupprimees] = useState([]);
 
+  // 📦 État local (State) : Variables réactives de l'interface
   const [estEnLigne, setEstEnLigne] = useState(true);
   const [verificationAuth, setVerificationAuth] = useState(true);
   const [chargementEnCours, setChargementEnCours] = useState(false);
@@ -76,15 +83,19 @@ export default function App() {
   const [messageAlerte, setMessageAlerte] = useState(null);
   const [categoriesActives, setCategoriesActives] = useState([]);
 
+  // 📦 État local (State) : Variables réactives de l'interface
   const [estSurMobile, setEstSurMobile] = useState(false);
   const [menuLateralOuvert, setMenuLateralOuvert] = useState(false);
   const [debutToucher, setDebutToucher] = useState(null);
   const [finToucher, setFinToucher] = useState(null);
 
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
     const handleResize = () => setEstSurMobile(window.innerWidth <= 800);
     handleResize();
     window.addEventListener("resize", handleResize);
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
@@ -93,6 +104,7 @@ export default function App() {
     setTimeout(() => setMessageAlerte((current) => (current === msg ? null : current)), 4000);
   };
 
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     if (utilisateur) {
       setIdsNotifsLues(safeJSONParse(`gms_read_notifs_${utilisateur.id}`, []));
@@ -103,13 +115,16 @@ export default function App() {
     }
   }, [utilisateur]);
 
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     const timer = setTimeout(() => { setVerificationAuth(false); }, 2000);
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
     return () => clearTimeout(timer);
   }, []);
 
 
 
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     if (!utilisateur) return;
 
@@ -153,6 +168,7 @@ export default function App() {
         }
       });
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
     return () => { 
       supabase.removeChannel(sub1);
       supabase.removeChannel(sub2);
@@ -161,8 +177,10 @@ export default function App() {
 
 
 
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     const checkActiveSession = async () => {
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
       try {
         const { data: { session } } = await supabase.auth.getSession();
         if (session?.user) {
@@ -176,7 +194,9 @@ export default function App() {
     checkActiveSession();
   }, []);
 
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
+  // 📡 Fonction de récupération de données (Fetch) depuis Supabase
     const fetchDonnees = async () => {
       if (!navigator.onLine) {
         setOffrandes(safeJSONParse("cache_offerings", []));
@@ -186,6 +206,7 @@ export default function App() {
         return;
       }
       setChargementEnCours(true);
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
       try {
         const [offRes, evangRes, memRes, notifRes, catRes, grRes, archRes] = await Promise.all([
           supabase.from("offerings").select("*").eq("qg", utilisateur.qg).order("id", { ascending: false }),
@@ -228,11 +249,14 @@ export default function App() {
     }
   };
 
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => { if (utilisateur) { demanderPermissionPush(utilisateur.id); } }, [utilisateur]);
 
   
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererArchivageFinances = async (type, customName) => {
     if (!estEnLigne) { afficherAlerte("⚠️ Connexion requise."); return; }
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       const rawData = offrandes.filter(o => o.qg === utilisateur.qg && !o.admin_archived);
       if (rawData.length === 0) { afficherAlerte("Aucune donnée à archiver."); return; }
@@ -292,13 +316,16 @@ export default function App() {
       afficherAlerte(`✅ Archive "${periode}" créée.`);
     } catch (err) { afficherAlerte("❌ Erreur d'archivage."); }
   };
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleResetMonthFinances = () => gererArchivageFinances("mois");
 
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererReinitialisationSemaineUtilisateur = async (semaine) => {
     if (!estEnLigne) { afficherAlerte("⚠️ Connexion requise pour réinitialiser."); return; }
     const confirm = window.confirm(`❓ Êtes-vous sûr de vouloir masquer vos données de la semaine ${semaine} ? (Elles resteront visibles pour l'administration)`);
     if (!confirm) return;
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       await supabase.from("offerings").update({ user_archived: true }).eq("userId", utilisateur.id).eq("semaine", semaine);
       await supabase.from("evang").update({ user_archived: true }).eq("userId", utilisateur.id).eq("semaine", semaine);
@@ -312,8 +339,10 @@ export default function App() {
     }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererArchivageSecretariat = async (type, customName) => {
     if (!estEnLigne) { afficherAlerte("⚠️ Connexion requise."); return; }
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       const monthEvang = evangelisations.filter(o => o.qg === utilisateur.qg && !o.admin_archived);
       const monthMembers = membres.filter(o => o.qg === utilisateur.qg);
@@ -345,8 +374,10 @@ export default function App() {
       afficherAlerte(`✅ Archive "${periode}" créée.`);
     } catch (err) { afficherAlerte("❌ Erreur d'archivage."); }
   };
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleResetMonthEvang = () => gererArchivageSecretariat("mois");
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererAjoutOffrande = async (newOff) => {
     const payload = { ...newOff, qg: utilisateur.qg };
     const localItem = { id: "temp-" + Date.now(), ...payload };
@@ -355,6 +386,7 @@ export default function App() {
       const queue = safeJSONParse("gms_offline_queue", []); queue.push({ action: "offering", data: payload }); localStorage.setItem("gms_offline_queue", JSON.stringify(queue)); afficherAlerte("📥 Saisie locale enregistrée"); return;
     }
     setAjoutEnCours(true);
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       const { data } = await supabase.from("offerings").insert([payload]).select();
       if (data) {
@@ -369,9 +401,11 @@ export default function App() {
 
 
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererSuppressionOffrande = async (id) => {
     if (!estEnLigne) { afficherAlerte("⚠️ Impossible de supprimer hors-ligne."); return; }
     if (window.confirm("🗑️ Êtes-vous sûr de vouloir supprimer cette offrande ?")) {
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
       try {
         await supabase.from("offerings").update({ admin_archived: true }).eq("id", id);
         setOffrandes((p) => p.map(o => o.id === id ? { ...o, admin_archived: true } : o));
@@ -380,9 +414,11 @@ export default function App() {
     }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleDeleteGroupReport = async (id) => {
     if (!window.confirm("Supprimer ce rapport définitivement ?")) return;
     if (!estEnLigne) { afficherAlerte("⚠️ Impossible de supprimer hors-ligne."); return; }
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       await supabase.from("group_reports").delete().eq("id", id);
       setRapportsGroupes((p) => p.filter(r => r.id !== id));
@@ -390,9 +426,11 @@ export default function App() {
     } catch (err) { afficherAlerte("❌ Erreur de suppression."); }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleDeleteArchive = async (id) => {
     if (!window.confirm("⚠️ Supprimer cette archive définitivement ? Cette action est irréversible.")) return;
     if (!estEnLigne) { afficherAlerte("⚠️ Impossible de supprimer hors-ligne."); return; }
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       await supabase.from("archives").delete().eq("id", id);
       setArchives((p) => p.filter(a => a.id !== id));
@@ -400,8 +438,10 @@ export default function App() {
     } catch (err) { afficherAlerte("❌ Erreur de suppression."); }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererModificationOffrande = async (id, newType) => {
     if (!estEnLigne) { afficherAlerte("⚠️ Impossible de modifier hors-ligne."); return; }
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       await supabase.from("offerings").update({ type: newType }).eq("id", id);
       setOffrandes((p) => p.map(o => o.id === id ? { ...o, type: newType } : o));
@@ -409,8 +449,10 @@ export default function App() {
     } catch (err) { afficherAlerte("❌ Erreur de modification."); }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleAddCategory = async (name) => {
     if (!name || !estEnLigne) return;
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       const payload = { qg: utilisateur.qg, name };
       const { data } = await supabase.from("active_categories").insert([payload]).select();
@@ -419,8 +461,10 @@ export default function App() {
     } catch (e) { afficherAlerte("❌ Erreur d'ajout"); }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleDeleteCategory = async (id) => {
     if (!estEnLigne) return;
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       await supabase.from("active_categories").delete().eq("id", id);
       setCategoriesActives(p => p.filter(c => c.id !== id));
@@ -428,6 +472,7 @@ export default function App() {
     } catch (e) { afficherAlerte("❌ Erreur de suppression"); }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleAddEvang = async (newEv) => {
     const payload = { ...newEv, qg: utilisateur.qg };
     const localItem = { id: "temp-" + Date.now(), ...payload }; setEvangelisations((p) => [localItem, ...p]);
@@ -435,6 +480,7 @@ export default function App() {
       const queue = safeJSONParse("gms_offline_queue", []); queue.push({ action: "evangelisations", data: payload }); localStorage.setItem("gms_offline_queue", JSON.stringify(queue)); afficherAlerte("📥 Fiche conservée localement"); return;
     }
     setAjoutEnCours(true);
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try { 
       const { data } = await supabase.from("evang").insert([payload]).select(); 
       if (data) {
@@ -447,11 +493,13 @@ export default function App() {
     } catch (err) { } finally { setAjoutEnCours(false); }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererAjoutMembre = async (newMem) => {
     const payload = { ...newMem, qg: utilisateur.qg };
     const localItem = { id: "temp-" + Date.now(), ...payload }; setMembres((p) => [localItem, ...p]);
     if (!estEnLigne) return;
     setAjoutEnCours(true);
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try { 
       const { data } = await supabase.from("members").insert([payload]).select(); 
       if (data) {
@@ -464,6 +512,7 @@ export default function App() {
     } catch (err) { } finally { setAjoutEnCours(false); }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererAjoutNotification = async (n) => {
     const payload = {
       message: n.message,
@@ -486,6 +535,7 @@ export default function App() {
     }
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererSuppressionNotification = async (id) => {
     if (estEnLigne) {
       await supabase.from('notifs').update({ admin_archived: true }).eq('id', id);
@@ -494,6 +544,7 @@ export default function App() {
     afficherAlerte("🗑️ Message supprimé de votre historique.");
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererMiseAJourDateNotification = async (id) => {
     const current = notifications.find(n => n.id === id);
     if (!current) return;
@@ -566,9 +617,11 @@ export default function App() {
     window.location.reload(); 
   };
 
+  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleResetData = async () => {
     const confirm = window.confirm(`⚠️ Êtes-vous sûr de vouloir supprimer TOUTES les données du QG ${utilisateur.qg} ? Action irréversible.`);
     if (!confirm) return;
+      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       if (estEnLigne) {
         await supabase.from('offerings').delete().eq('qg', utilisateur.qg);
@@ -686,6 +739,7 @@ export default function App() {
     return true;
   }).length;
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEndEvent} style={{ display: "flex", height: "100vh", width: "100vw", overflow: "hidden", background: C.bg, fontFamily: "system-ui, sans-serif" }}>
       {estSurMobile && menuLateralOuvert && <div onClick={() => setMenuLateralOuvert(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 998 }} />}

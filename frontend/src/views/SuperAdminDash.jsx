@@ -20,6 +20,9 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const SuperAdminDash = ({ offrandes, evangelisations, membres, onReset, setVueActive }) => (
   <div>
     <SH title="Super Administration Générale" sub="Contrôle absolu de l'écosystème GMS" />

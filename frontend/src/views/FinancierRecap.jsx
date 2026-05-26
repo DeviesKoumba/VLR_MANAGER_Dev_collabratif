@@ -20,9 +20,13 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const FinancierRecap = ({ offrandes, period = "daily", onDelete, onEdit }) => {
   const today = new Date().toISOString().split("T")[0];
   const data = period === "daily" ? offrandes.filter((o) => o.date === today) : offrandes;
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title={`Récapitulatif ${period === "daily" ? "Journalier" : "Global"}`} sub="Gérez et supprimez les offrandes saisies" />

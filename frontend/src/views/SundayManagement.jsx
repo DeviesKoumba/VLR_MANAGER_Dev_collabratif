@@ -20,8 +20,12 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const SundayManagement = ({ offrandes, onAdd, ajoutEnCours, categoriesActives, onAddCat, onDelCat }) => {
   const sundayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : SUNDAY_TYPES;
+  // 📦 État local (State) : Variables réactives de l'interface
   const [cat, setCat] = useState(sundayOptions[0] || "");
   const [montant, setMontant] = useState("");
   const [donateur, setDonateur] = useState("");
@@ -30,6 +34,7 @@ export const SundayManagement = ({ offrandes, onAdd, ajoutEnCours, categoriesAct
 
   const isStandardCat = ["Vie", "Compassion", "1ère Offrande", "2ème Offrande", "Offrande standard"].includes(cat);
 
+  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     if (sundayOptions.length > 0 && !sundayOptions.includes(cat)) {
       setCat(sundayOptions[0]);
@@ -57,6 +62,7 @@ export const SundayManagement = ({ offrandes, onAdd, ajoutEnCours, categoriesAct
     setResponsabilite("");
   };
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Gestion du Culte d'Ensemble" sub="Saisie des offrandes du Dimanche par catégorie" />

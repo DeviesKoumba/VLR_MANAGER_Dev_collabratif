@@ -19,6 +19,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { supabase, exportPDFFromElement, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TYPES, SUNDAY_TYPES, ALL_FINANCIAL_TYPES, DAYS, ADMIN_ROLES, safeJSONParse, fmtM, copyToClipboard, fallbackCopy, roleName, roleColor, NAV } from '../utils/constants';
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const getActiveWeekString = () => {
   const d = new Date();
   const day = d.getDay() || 7;
@@ -29,7 +32,11 @@ export const getActiveWeekString = () => {
   return `DU LUNDI ${monday.toLocaleDateString('fr-FR')} AU DIMANCHE ${sunday.toLocaleDateString('fr-FR')}`;
 };
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const ReportView = ({ offrandes, evangelisations, membres, utilisateur, type = "financier" }) => {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [filter, setFilter] = useState("week"); // week, month, daily
   const [dailyDate, setDailyDate] = useState(new Date().toISOString().split("T")[0]);
 
@@ -42,6 +49,7 @@ export const ReportView = ({ offrandes, evangelisations, membres, utilisateur, t
 
   const triggerPrint = () => { exportPDFFromElement("print-zone", `Rapport_${type}_${new Date().getTime()}`); };
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <div className="no-print" style={{ display: "flex", gap: 12, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
@@ -150,6 +158,7 @@ export const ReportView = ({ offrandes, evangelisations, membres, utilisateur, t
             {DAYS.map(j => {
               const dayItems = weekOfferings.filter(o => o.jour === j);
               const presentDayTypes = [...new Set(dayItems.map(o => o.type))];
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
               return (
                 <div key={j} style={{ marginBottom: 16 }}>
                   <h4 style={{ margin: "4px 0", textTransform: "uppercase" }}>- *{j.toUpperCase()}*</h4>

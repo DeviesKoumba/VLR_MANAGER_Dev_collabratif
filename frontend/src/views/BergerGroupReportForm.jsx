@@ -20,7 +20,11 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
+  // ============================================================================
+  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
+  // ============================================================================
 export const BergerGroupReportForm = ({ utilisateur, onToast }) => {
+  // 📦 État local (State) : Variables réactives de l'interface
   const [jour, setJour] = useState("Samedi");
   const [theme, setTheme] = useState("");
   const [presents, setPresents] = useState("");
@@ -62,6 +66,7 @@ export const BergerGroupReportForm = ({ utilisateur, onToast }) => {
     }
   };
 
+  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <Card>
       <h3>Rapport de Culte Petit Groupe (PGFC)</h3>
