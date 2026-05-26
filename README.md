@@ -1,96 +1,79 @@
-# VLR MANAGER - Fiche Technique et Documentation
+# ⛪ Eglise GMS - Système de Gestion Global (VLR MANAGER)
 
-VLR Manager est une application web métier développée pour la gestion administrative, financière et logistique des quartiers généraux (QG) de l'église Vase d'Honneur La Restauration (VLR). 
+Bienvenue dans le dépôt du système de gestion de l'église GMS (Projet VLR MANAGER). Cette application permet de gérer de manière centralisée les finances, les rapports d'évangélisation, les cultes de maison (PGFC) et la communication (notifications push) à l'échelle de tous les Quartiers Généraux (QG) de l'église.
 
-## 1. Architecture Globale
+## 🌟 Fonctionnalités Principales
 
-L'application suit une architecture Client-Serveur Serverless :
-- **Frontend** : React.js (via Vite)
-- **Backend / BaaS** : Supabase (PostgreSQL, Authentification, Realtime)
-- **Hébergement** : (Optionnel, généralement Vercel ou Netlify pour le frontend, Supabase Cloud pour la BDD).
+1. **Gestion Financière**
+   - Saisie quotidienne des offrandes (Dîmes, Compassion, Actions de Grâces, etc.).
+   - Tableaux de bord récapitulatifs (Journalier, Hebdomadaire, Mensuel).
+   - Export PDF automatique des rapports financiers.
+   - Système de "Validation" et d'archivage par le Secrétariat/Super Admin.
 
-L'interface est conçue pour être "Mobile-First" et "Responsive", car elle est fortement utilisée par les administrateurs sur smartphone pour copier des rapports directement vers WhatsApp.
+2. **Évangélisation et Petits Groupes (PGFC)**
+   - Remplissage des rapports de sorties d'évangélisation (Âmes gagnées, Personnes touchées).
+   - Suivi des présences aux cellules de maison (Nouveaux, Invités, Membres réguliers).
+   - Cumuls automatiques pour les rapports administratifs mensuels.
 
-## 2. Technologies Utilisées
+3. **Système de Notifications Temps Réel**
+   - Envoi de messages push ciblés (à un QG, à un rôle spécifique, ou à toute l'église).
+   - Gestion des badges de notifications (auto-effacement, péremption de 7 jours).
+   
+4. **Fonctionnement Hors-Ligne (Offline First)**
+   - Les fidèles peuvent saisir leurs dîmes et données d'évangélisation même sans connexion Internet.
+   - Synchronisation automatique avec le Cloud (Supabase) dès que le réseau est de retour.
 
-### Frontend
-- **React.js 18** : Bibliothèque principale pour la création d'interfaces utilisateurs dynamiques.
-- **Vite** : Outil de build et serveur de développement ultra-rapide.
-- **React Hooks** : Utilisation intensive de `useState`, `useEffect`, `useRef` pour la gestion de l'état local et des cycles de vie.
-- **html2pdf.js** : Librairie côté client pour la génération de PDF directement depuis le DOM HTML (utilisée dans le module Archives et Rapports).
-- **CSS-in-JS (Inline Styles)** : Le système de design est centralisé via l'objet `C` (dans `constants.jsx`) contenant la palette de couleurs et les espacements.
+## 🏗️ Architecture Technique (Monorepo)
 
-### Backend (Supabase)
-- **PostgreSQL** : Base de données relationnelle robuste.
-- **Row Level Security (RLS)** : Sécurisation de l'accès aux données. Seuls les utilisateurs authentifiés peuvent lire/écrire.
-- **Supabase Auth** : Gestion complète des utilisateurs (Email/Mot de passe).
-- **Supabase Realtime** : Abonnements WebSockets (via `supabase.channel`) pour synchroniser en temps réel les offrandes, les notifications, et les statistiques inter-écrans sans rechargement.
+Le projet est structuré sous forme de Monorepo (Workspaces npm) pour séparer proprement la logique métier :
 
-## 3. Structure du Projet
+- **`/frontend`** : L'application utilisateur écrite en React (Vite). Utilise Capacitor pour le déploiement mobile (Android/iOS).
+- **`/backend`** : (À venir) Fonctions Edge Supabase pour les calculs lourds ou la sécurité.
+- **`/db`** : Configuration et schémas SQL pour la base de données Supabase.
+- **`/packages`** : Dossier prévu pour le code partagé (types, utilitaires communs).
 
-```text
-frontend/
-├── index.html            # Point d'entrée de l'application Web
-├── package.json          # Dépendances Node.js
-├── vite.config.js        # Configuration de Vite
-└── src/
-    ├── main.jsx          # Montage de l'application React
-    ├── App.jsx           # Composant Racine, State global, Routage conditionnel, Abonnements Realtime
-    ├── utils/
-    │   └── constants.jsx # Fichier névralgique : Palettes (C), Constantes métiers (QG_LIST, TYPES_OFFRANDES), fonctions utilitaires (fmtM, calculs de date, exportPDF).
-    ├── components/
-    │   └── ui/
-    │       └── index.jsx # Composants UI réutilisables (Card, Btn, Inp, Sel, Tbl, Modal, StatCard)
-    └── views/            # Vues et pages principales
-        ├── ArchivesView.jsx
-        ├── FinancierDashboard.jsx
-        ├── SecretariatDashboard.jsx
-        ├── SuperAdminDash.jsx
-        ├── Login.jsx
-        └── ...
-```
+### Stack Technologique
+- **Frontend** : React 19, Vite, CSS Vanilla (Architecture modulaire).
+- **Backend / BDD** : Supabase (PostgreSQL, Realtime WebSockets, Authentification).
+- **Mobile** : Capacitor (FileSystem, Share, Push Notifications).
+- **Exports** : `html2pdf.js` couplé aux API natives pour les exports sur téléphone.
 
-## 4. Modules Principaux et Fonctionnalités
+## 🚀 Installation et Lancement
 
-### A. Gestion de l'Authentification et des Rôles
-Le système gère 4 rôles majeurs via la table `profiles` ou la table `users` :
-- `super_admin` : Vue globale sur tous les QGs, gestion des utilisateurs, effacement complet.
-- `admin_financier` : Gestion exclusive des finances (offrandes, rapports financiers journaliers/hebdomadaires).
-- `admin_secretariat` : Gestion exclusive des effectifs, évangélisations et rapports de groupes de maison (PGFC).
-- `user` : Saisie restreinte des offrandes pour un dimanche, ou des évangélisations, sans droits d'édition globaux.
+### Prérequis
+- [Node.js](https://nodejs.org/) (version 18+)
+- Un compte Supabase (avec les clés URL et ANON)
 
-L'authentification conditionne le routage dans `App.jsx` qui sert de contrôleur central (`vueActive`).
+### Démarrage Rapide
 
-### B. Module Finances
-- **Saisie des Offrandes** : Gestion structurée par types (Standard, PGFC, Dîmes, etc.).
-- **Rapports et Exports** : Génération de textes pré-formatés pour WhatsApp (calculs dynamiques des totaux et conversions Dirhams `MAD` -> Francs CFA `FCFA`).
-- **Gestion du Dimanche** : Vue spécifique permettant aux utilisateurs de saisir rapidement les offrandes du culte, avec un chronomètre intégré et gestion des notifications d'approbation par le financier.
+1. Cloner le projet :
+   \`\`\`bash
+   git clone https://github.com/DeviesKoumba/Projet-VLR-MANAGER.git
+   cd eglise-gms
+   \`\`\`
 
-### C. Module Secrétariat
-- **Cultes 120** : Suivi des effectifs (Arrivée/Départ), conversions, rédédications.
-- **Rapports PGFC** : Suivi des présences et offrandes des groupes de prière de maison.
-- **Évangélisation** : Recensement des personnes approchées (Noms, contacts, suivi).
+2. Installer toutes les dépendances (depuis la racine du Monorepo) :
+   \`\`\`bash
+   npm install
+   \`\`\`
 
-### D. Module Archives
-Centralise les rapports de la semaine ou du mois avant réinitialisation.
-- **Fonctionnement** : Lorsqu'un administrateur valide l'archivage, les lignes en base passent avec un drapeau `admin_archived = true`, et un objet JSON complet est généré et stocké dans la table `archives`.
-- **Rendu** : L'archive contient la data brute. `ArchivesView.jsx` reconstruit le rendu HTML complexe de la donnée figée pour la copie WhatsApp ou l'export PDF via `html2pdf.js`.
+3. Configurer l'environnement :
+   Créer un fichier \`.env\` dans le dossier \`frontend\` avec vos clés Supabase :
+   \`\`\`env
+   VITE_SUPABASE_URL=votre_url_supabase
+   VITE_SUPABASE_ANON_KEY=votre_cle_anon
+   \`\`\`
 
-## 5. Flux de Données (Data Flow)
+4. Lancer le serveur de développement :
+   \`\`\`bash
+   npm run dev -w frontend
+   \`\`\`
 
-1. **Montage (`App.jsx`)** : 
-   - Vérification de session (`supabase.auth.getSession`).
-   - Requête massive de chargement initial (fetch des offrandes, évangélisations, membres, archives).
-   - Filtrage côté client selon le `QG` et le `rôle` de l'utilisateur.
-2. **Realtime** : 
-   - Souscription aux tables `offrandes`, `evangelisations`, `notifications`. 
-   - Sur un événement (`INSERT`, `UPDATE`, `DELETE`), le state React global est mis à jour instantanément.
-3. **Transmission (Props)** : 
-   - Les données sont descendues vers les vues (`FinancierDashboard`, `ArchivesView`, etc.) par le biais des Props React.
+## 🛠️ Contribution & Règles de Code
 
-## 6. Bonnes Pratiques de Développement du Codebase
+Ce projet est maintenu par une équipe francophone. Pour faciliter la collaboration :
+- **Variables et Fonctions** : Elles sont majoritairement nommées en français (ex: \`offrandes\`, \`gererAjout\`, \`estEnLigne\`).
+- **Composants** : Les composants React utilisent le PascalCase en français (ex: \`FormulaireOffrande\`).
+- **Base de données** : Par mesure de sécurité et de standardisation, les noms des tables SQL restent en anglais (\`offerings\`, \`evang\`, \`notifs\`).
 
-- **Francisation complète** : Le code (variables, méthodes, composants) a été fortement francisé (ex: `offrandes`, `gererAjoutOffrande`, `afficherAlerte`) pour garantir l'appropriation par l'équipe métier francophone.
-- **Composants Purs (UI)** : Les composants UI (`Btn`, `Card`) dans `components/ui/index.jsx` sont "stateless" et se basent sur les props.
-- **Tolérance aux Pannes** : Gestion stricte des erreurs asynchrones avec `try...catch` autour de toutes les requêtes Supabase, et retours visuels à l'utilisateur (composant `<Alert />` globalisé dans `App.jsx`).
-- **Mode Hors-ligne (Détection)** : Utilisation de `navigator.onLine` couplé à un écouteur d'événements `online/offline` pour alerter l'utilisateur et désactiver les soumissions si internet coupe.
+> **Note aux développeurs** : Avant de pousser vos modifications, assurez-vous que la commande \`npm run build -w frontend\` s'exécute sans erreur.
