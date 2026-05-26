@@ -312,7 +312,6 @@ export const NAV = {
     { v: "dashboard", icon: "home", label: "Tableau de Bord" },
     { v: "daily", icon: "calendar", label: "Récap Journalier" },
     { v: "weekly", icon: "calendar", label: "Récap Hebdo" },
-    { v: "monthly_finance", icon: "chart", label: "Rapport Mensuel" },
     { v: "sunday", icon: "church", label: "Gestion Dimanche" },
     { v: "messages", icon: "send", label: "Envoyer Message" },
     { v: "report", icon: "fileText", label: "Générer Rapport Fin." },

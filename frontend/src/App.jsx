@@ -648,7 +648,6 @@ export default function App() {
       if (vueActive === "dashboard") return <FinancierDashboard offrandes={offrandesAdmin} onResetMonth={handleResetMonthFinances} />;
       if (vueActive === "daily") return <FinancierRecap offrandes={offrandesAdmin} period="daily" onDelete={gererSuppressionOffrande} onEdit={gererModificationOffrande} />;
       if (vueActive === "weekly") return <FinancierRecap offrandes={offrandesAdmin} period="weekly" onDelete={gererSuppressionOffrande} onEdit={gererModificationOffrande} />;
-      if (vueActive === "monthly_finance") return <FinanceMonthlyReport offrandes={offrandesAdmin} utilisateur={utilisateur} />;
       if (vueActive === "sunday") return <SundayManagement offrandes={offrandesAdmin} onAdd={gererAjoutOffrande} ajoutEnCours={ajoutEnCours} categoriesActives={categoriesActives} onAddCat={handleAddCategory} onDelCat={handleDeleteCategory} />;
       if (vueActive === "messages") return <SundaySendMessage onNotif={gererAjoutNotification} notifications={notifications} utilisateur={utilisateur} onDeleteNotif={gererSuppressionNotification} onUpdateNotifDate={gererMiseAJourDateNotification} />;
       if (vueActive === "report") return <ReportView offrandes={offrandesAdmin} evangelisations={evangelisationsAdmin} membres={membres} utilisateur={utilisateur} type="financier" />;
