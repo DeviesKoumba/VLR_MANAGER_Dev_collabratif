@@ -56,10 +56,10 @@ export const Login = ({ onAuthSuccess, onToast }) => {
         });
 
         if (authError) { setErrorDetails(authError.message); setLoading(false); return; }
-        if (authData?.utilisateur) {
+        if (authData?.user) {
           onToast("✨ Compte créé avec succès !");
           if (authData.session) {
-            const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.utilisateur.id).single();
+            const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.user.id).single();
             if (profile) {
               localStorage.setItem(`gms_new_signup_${profile.id}`, 'true');
               const welcomePayload = {
@@ -78,8 +78,8 @@ export const Login = ({ onAuthSuccess, onToast }) => {
       } else {
         const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) { setErrorDetails(authError.message); setLoading(false); return; }
-        if (authData?.utilisateur) {
-          const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.utilisateur.id).single();
+        if (authData?.user) {
+          const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.user.id).single();
           if (profile) {
             onAuthSuccess(profile);
             onToast(`👋 Bienvenue, ${profile.nom} !`);
