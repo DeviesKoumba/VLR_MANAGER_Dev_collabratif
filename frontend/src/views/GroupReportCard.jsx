@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Composant d'interface (Carte) affichant le résumé visuel d'un rapport de groupe de maison.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';

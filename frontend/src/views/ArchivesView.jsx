@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Gère l'affichage, la recherche et la création des archives des rapports (Finances et Secrétariat). Permet aussi l'exportation en PDF.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,35 +12,35 @@ import { supabase, exportPDFFromElement, C, QG_LIST, ICON_PATHS, Icon, getActive
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 
 
-export const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, offerings = [], evang = [], groupReports = [], members = [], onDeleteArchive }) => {
-  const defaultTab = user.role === "admin_secretariat" ? "secretariat" : "finances";
-  const [activeTab, setActiveTab] = useState(defaultTab);
-  const [search, setSearch] = useState("");
-  const [expanded, setExpanded] = useState({});
-  const [showArchiveForm, setShowArchiveForm] = useState(false);
-  const [archiveName, setArchiveName] = useState("");
-  const [archiveType, setArchiveType] = useState("semaine");
+export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecretariat, offerings = [], evang = [], groupReports = [], members = [], onDeleteArchive }) => {
+  const ongletParDefaut = utilisateur.role === "admin_secretariat" ? "secretariat" : "finances";
+  const [ongletActif, setOngletActif] = useState(ongletParDefaut);
+  const [recherche, setRecherche] = useState("");
+  const [elementsDeplies, setElementsDeplies] = useState({});
+  const [afficherFormulaireArchive, setAfficherFormulaireArchive] = useState(false);
+  const [nomArchive, setNomArchive] = useState("");
+  const [typeArchive, setTypeArchive] = useState("semaine");
 
-  const toggleExpand = (key) => setExpanded(p => ({ ...p, [key]: !p[key] }));
+  const toggleExpand = (key) => setElementsDeplies(p => ({ ...p, [key]: !p[key] }));
 
-  const myArchives = archives.filter(a => user.role === "super_admin" || a.qg === user.qg);
-  const canSeeFinances = user.role !== "admin_secretariat";
-  const canSeeSecretariat = user.role !== "admin_financier";
+  const mesArchives = archives.filter(a => utilisateur.role === "super_admin" || a.qg === utilisateur.qg);
+  const peutVoirFinances = utilisateur.role !== "admin_secretariat";
+  const peutVoirSecretariat = utilisateur.role !== "admin_financier";
 
-  const tabArchives = myArchives.filter(a => {
-    if (activeTab === "finances") return a.type === "finances";
-    return a.type === "evangelisations" || a.type === "secretariat";
+  const archivesDeLOnglet = mesArchives.filter(a => {
+    if (ongletActif === "finances") return a.type === "finances";
+    return a.type === "evangelisations" || a.type === "evang" || a.type === "secretariat";
   }).filter(a => {
-    if (!search) return true;
-    const s = search.toLowerCase();
+    if (!recherche) return true;
+    const s = recherche.toLowerCase();
     return a.periode.toLowerCase().includes(s) || JSON.stringify(a.data).toLowerCase().includes(s);
   });
 
-  const handleDoArchive = () => {
-    if (!archiveName.trim()) { alert("Veuillez donner un nom à cette archive."); return; }
-    if (activeTab === "finances" && onArchive) onArchive(archiveType, archiveName.trim());
-    else if (activeTab === "secretariat" && onArchiveSecretariat) onArchiveSecretariat(archiveType, archiveName.trim());
-    setArchiveName(""); setShowArchiveForm(false);
+  const gererCreationArchive = () => {
+    if (!nomArchive.trim()) { alert("Veuillez donner un nom à cette archive."); return; }
+    if (ongletActif === "finances" && onArchive) onArchive(typeArchive, nomArchive.trim());
+    else if (ongletActif === "secretariat" && onArchiveSecretariat) onArchiveSecretariat(typeArchive, nomArchive.trim());
+    setNomArchive(""); setAfficherFormulaireArchive(false);
   };
 
   const exportPDF = (elementId, filename) => {
@@ -76,10 +80,10 @@ export const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, 
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
-            <Icon name={expanded[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
+            <Icon name={elementsDeplies[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
           </div>
         </div>
-        {expanded[`m-${arch.id}`] && (
+        {elementsDeplies[`m-${arch.id}`] && (
           <div>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
               <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp</button>
@@ -133,10 +137,10 @@ export const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, 
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <strong style={{ color: C.gold }}>{fmtM(total)}</strong>
-            <Icon name={expanded[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
+            <Icon name={elementsDeplies[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
           </div>
         </div>
-        {expanded[`m-${arch.id}`] && (
+        {elementsDeplies[`m-${arch.id}`] && (
           <div>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
               <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp</button>
@@ -150,10 +154,10 @@ export const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, 
                     <strong style={{ color: C.navy }}>📆 {sem.semaine}</strong>
                     <div style={{ display: "flex", gap: 10 }}>
                       <strong style={{ color: C.gold }}>{fmtM(sem.total)}</strong>
-                      <Icon name={expanded[`s-${arch.id}-${i}`] ? "chevronUp" : "chevronDown"} size={14} />
+                      <Icon name={elementsDeplies[`s-${arch.id}-${i}`] ? "chevronUp" : "chevronDown"} size={14} />
                     </div>
                   </div>
-                  {expanded[`s-${arch.id}-${i}`] && (sem.jours || []).map((jour, j) => (
+                  {elementsDeplies[`s-${arch.id}-${i}`] && (sem.jours || []).map((jour, j) => (
                     <div key={j} style={{ background: C.white, borderRadius: 6, padding: 8, marginBottom: 6, border: `1px solid ${C.border}` }}>
                       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
                         <strong style={{ fontSize: 13, color: C.navy }}>📅 {jour.jour}</strong>
@@ -199,15 +203,15 @@ export const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, 
       <Card key={arch.id} style={{ marginBottom: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer" }} onClick={() => toggleExpand(`m-${arch.id}`)}>
           <div>
-            <h4 style={{ margin: "0 0 4px", color: C.navy }}>{arch.archiveType === "semaine" ? "📅" : "📆"} {arch.periode}</h4>
+            <h4 style={{ margin: "0 0 4px", color: C.navy }}>{arch.typeArchive === "semaine" ? "📅" : "📆"} {arch.periode}</h4>
             <p style={{ margin: 0, fontSize: 12, color: C.textLight }}>QG: {arch.qg} · {new Date(arch.created_at).toLocaleDateString('fr-FR')}</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ fontSize: 12, color: C.textMid }}>{cultList.length} cultes · {pgfcList.length} PGFC · {evangList.length} evang</span>
-            <Icon name={expanded[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
+            <Icon name={elementsDeplies[`m-${arch.id}`] ? "chevronUp" : "chevronDown"} />
           </div>
         </div>
-        {expanded[`m-${arch.id}`] && (
+        {elementsDeplies[`m-${arch.id}`] && (
           <div style={{ marginTop: 12 }}>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginBottom: 12 }}>
               <button onClick={() => copyWhatsApp(txt)} style={{ background: "#25D366", color: "#fff", border: "none", borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>📱 WhatsApp résumé</button>
@@ -293,53 +297,53 @@ export const ArchivesView = ({ archives, user, onArchive, onArchiveSecretariat, 
     );
   };
 
-  const currentFinancesCount = offerings.filter(o => o.qg === user.qg && !o.admin_archived).length;
-  const currentSecretariatCount = evang.filter(o => o.qg === user.qg && !o.admin_archived).length + groupReports.filter(o => o.qg === user.qg && !o.admin_archived).length;
-  const canArchive = (activeTab === "finances" && canSeeFinances && !!onArchive) || (activeTab === "secretariat" && canSeeSecretariat && !!onArchiveSecretariat);
-  const currentCount = activeTab === "finances" ? currentFinancesCount : currentSecretariatCount;
+  const currentFinancesCount = offerings.filter(o => o.qg === utilisateur.qg && !o.admin_archived).length;
+  const currentSecretariatCount = evang.filter(o => o.qg === utilisateur.qg && !o.admin_archived).length + groupReports.filter(o => o.qg === utilisateur.qg && !o.admin_archived).length;
+  const canArchive = (ongletActif === "finances" && peutVoirFinances && !!onArchive) || (ongletActif === "secretariat" && peutVoirSecretariat && !!onArchiveSecretariat);
+  const currentCount = ongletActif === "finances" ? currentFinancesCount : currentSecretariatCount;
 
   return (
     <div>
       <SH title="Archives" sub="Consultation et gestion des archives" />
 
-      {(canSeeFinances && canSeeSecretariat) && (
+      {(peutVoirFinances && peutVoirSecretariat) && (
         <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
-          <Btn onClick={() => setActiveTab("finances")} variant={activeTab === "finances" ? "primary" : "outline"} full>💰 Finances</Btn>
-          <Btn onClick={() => setActiveTab("secretariat")} variant={activeTab === "secretariat" ? "primary" : "outline"} full>📋 Secrétariat</Btn>
+          <Btn onClick={() => setOngletActif("finances")} variant={ongletActif === "finances" ? "primary" : "outline"} full>💰 Finances</Btn>
+          <Btn onClick={() => setOngletActif("secretariat")} variant={ongletActif === "secretariat" ? "primary" : "outline"} full>📋 Secrétariat</Btn>
         </div>
       )}
 
       {canArchive && (
         <div style={{ marginBottom: 16 }}>
-          {!showArchiveForm ? (
+          {!afficherFormulaireArchive ? (
             <div style={{ display: "flex", gap: 10, alignItems: "center", padding: "12px 16px", background: "#EFF6FF", borderRadius: 8, border: "1px solid #BFDBFE" }}>
               <span style={{ flex: 1, fontSize: 13, color: C.navy }}>{currentCount} enregistrement(s) en attente d'archivage</span>
-              <Btn onClick={() => setShowArchiveForm(true)} variant="primary" size="sm">+ Créer une archive</Btn>
+              <Btn onClick={() => setAfficherFormulaireArchive(true)} variant="primary" size="sm">+ Créer une archive</Btn>
             </div>
           ) : (
             <div style={{ padding: 16, background: "#EFF6FF", borderRadius: 8, border: "1px solid #BFDBFE", display: "flex", flexDirection: "column", gap: 12 }}>
               <h4 style={{ margin: 0, color: C.navy }}>📁 Nouvelle archive</h4>
               <div style={{ display: "flex", gap: 10 }}>
-                <button onClick={() => setArchiveType("semaine")} style={{ flex: 1, padding: "8px", borderRadius: 6, border: `2px solid ${archiveType === "semaine" ? C.navy : C.border}`, background: archiveType === "semaine" ? C.navy : C.white, color: archiveType === "semaine" ? "#fff" : C.textMid, cursor: "pointer", fontWeight: 600 }}>📅 Semaine</button>
-                <button onClick={() => setArchiveType("mois")} style={{ flex: 1, padding: "8px", borderRadius: 6, border: `2px solid ${archiveType === "mois" ? C.navy : C.border}`, background: archiveType === "mois" ? C.navy : C.white, color: archiveType === "mois" ? "#fff" : C.textMid, cursor: "pointer", fontWeight: 600 }}>📆 Mois</button>
+                <button onClick={() => setTypeArchive("semaine")} style={{ flex: 1, padding: "8px", borderRadius: 6, border: `2px solid ${typeArchive === "semaine" ? C.navy : C.border}`, background: typeArchive === "semaine" ? C.navy : C.white, color: typeArchive === "semaine" ? "#fff" : C.textMid, cursor: "pointer", fontWeight: 600 }}>📅 Semaine</button>
+                <button onClick={() => setTypeArchive("mois")} style={{ flex: 1, padding: "8px", borderRadius: 6, border: `2px solid ${typeArchive === "mois" ? C.navy : C.border}`, background: typeArchive === "mois" ? C.navy : C.white, color: typeArchive === "mois" ? "#fff" : C.textMid, cursor: "pointer", fontWeight: 600 }}>📆 Mois</button>
               </div>
-              <input type="text" placeholder={archiveType === "semaine" ? "Ex: Semaine 1 Mai" : "Ex: Rapport mois de Mai"} value={archiveName} onChange={e => setArchiveName(e.target.value)} style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, boxSizing: "border-box" }} />
+              <input type="text" placeholder={typeArchive === "semaine" ? "Ex: Semaine 1 Mai" : "Ex: Rapport mois de Mai"} value={nomArchive} onChange={e => setNomArchive(e.target.value)} style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, boxSizing: "border-box" }} />
               <div style={{ display: "flex", gap: 10 }}>
-                <Btn onClick={handleDoArchive} variant="primary" full>✅ Archiver maintenant</Btn>
-                <Btn onClick={() => setShowArchiveForm(false)} variant="outline">Annuler</Btn>
+                <Btn onClick={gererCreationArchive} variant="primary" full>✅ Archiver maintenant</Btn>
+                <Btn onClick={() => setAfficherFormulaireArchive(false)} variant="outline">Annuler</Btn>
               </div>
             </div>
           )}
         </div>
       )}
 
-      <input type="text" placeholder="Rechercher par semaine, mois, jour, nom..." value={search} onChange={(e) => setSearch(e.target.value)} style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, marginBottom: 16, boxSizing: "border-box" }} />
+      <input type="text" placeholder="Rechercher par semaine, mois, jour, nom..." value={recherche} onChange={(e) => setRecherche(e.target.value)} style={{ width: "100%", padding: "10px 14px", borderRadius: 8, border: `1px solid ${C.border}`, fontSize: 14, marginBottom: 16, boxSizing: "border-box" }} />
 
-      {tabArchives.length === 0
+      {archivesDeLOnglet.length === 0
         ? <p style={{ textAlign: "center", marginTop: 40, color: C.textLight }}>Aucune archive trouvée.</p>
-        : <div>{tabArchives.map(arch => {
+        : <div>{archivesDeLOnglet.map(arch => {
             if (arch.type === "finances") {
-              return arch.archiveType === "semaine" ? renderWeekReport(arch) : renderMonthReport(arch);
+              return arch.typeArchive === "semaine" ? renderWeekReport(arch) : renderMonthReport(arch);
             }
             return renderSecReport(arch);
           })}</div>

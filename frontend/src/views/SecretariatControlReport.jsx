@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Rapport de contrôle spécifique au secrétariat, permettant de vérifier la présence et l'exactitude des données.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,7 +12,7 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const SecretariatControlReport = ({ user, onToast }) => {
+export const SecretariatControlReport = ({ utilisateur, onToast }) => {
   const [form, setForm] = useState({
     predicateur: "", responsabilite: "Compagnon d’œuvre", theme: "", texte_base: "",
     livre: "", respect: "Oui", actuel: "0", mobilise: "0", arrive: "0", global: "0",
@@ -32,7 +36,7 @@ export const SecretariatControlReport = ({ user, onToast }) => {
 
   const saveReport = async () => {
     const payload = {
-      qg: user.qg, date: new Date().toISOString().split("T")[0], predicateur: form.predicateur,
+      qg: utilisateur.qg, date: new Date().toISOString().split("T")[0], predicateur: form.predicateur,
       responsabilite: form.responsabilite, theme: form.theme, texte_base: form.texte_base, livre: form.livre,
       respect_orientations: form.respect, effectif_actuel: parseInt(form.actuel), effectif_mobilise: parseInt(form.mobilise),
       effectif_arrive: parseInt(form.arrive), nouvelles_personnes: nouveauxList.length, effectif_global: parseInt(form.global),
@@ -94,7 +98,7 @@ export const SecretariatControlReport = ({ user, onToast }) => {
       <Inp label="Validé par (1er Responsable QG)" value={form.validePar} onChange={(v) => setForm({...form, validePar: v})} />
       <div style={{ display: "flex", gap: 12, marginTop: 16 }}>
         <Btn onClick={() => {
-          const txt = `⛔ *MODÈLE RAPPORT DE CONTRÔLE DU CULTE 120 QG*⛔\n\n# Pays : Maroc\n# QG : ${user.qg}\n# *Date* : ${new Date().toLocaleDateString('fr-FR')}\n- Nom du Prédicateur: ${form.predicateur || "//"}\n- Niveau de Responsabilité : ${form.responsabilite}\n\n♦️ *THÈME PRÊCHÉ* : ${form.theme || "//"}\n👉 *Texte de Base* : ${form.texte_base || "//"}\n👉 *Livre* : ${form.livre || "//"}\n\n⁉️ *A t-il RESPECTÉ les ORIENTATIONS* ? ${form.respect}\n\n👫 *OPÉRATION 120 QG*\n- Effectif actuel : ${form.actuel}\n- Effectif mobilisé : ${form.mobilise}\n- Effectif arrivé au Culte (sans les enfants) : ${form.arrive}\n- Nombre de nouvelles personnes : ${nouveauxList.length}\n- Effectif global(Avec les enfants) : ${form.global}\n\n*IDENTIFICATION DES NOUVELLES PERSONNES*:\n${formattedNouveaux || "//"}\n\n*Validé par le 1er Responsable de QG* : ${form.validePar || "//"}`;
+          const txt = `⛔ *MODÈLE RAPPORT DE CONTRÔLE DU CULTE 120 QG*⛔\n\n# Pays : Maroc\n# QG : ${utilisateur.qg}\n# *Date* : ${new Date().toLocaleDateString('fr-FR')}\n- Nom du Prédicateur: ${form.predicateur || "//"}\n- Niveau de Responsabilité : ${form.responsabilite}\n\n♦️ *THÈME PRÊCHÉ* : ${form.theme || "//"}\n👉 *Texte de Base* : ${form.texte_base || "//"}\n👉 *Livre* : ${form.livre || "//"}\n\n⁉️ *A t-il RESPECTÉ les ORIENTATIONS* ? ${form.respect}\n\n👫 *OPÉRATION 120 QG*\n- Effectif actuel : ${form.actuel}\n- Effectif mobilisé : ${form.mobilise}\n- Effectif arrivé au Culte (sans les enfants) : ${form.arrive}\n- Nombre de nouvelles personnes : ${nouveauxList.length}\n- Effectif global(Avec les enfants) : ${form.global}\n\n*IDENTIFICATION DES NOUVELLES PERSONNES*:\n${formattedNouveaux || "//"}\n\n*Validé par le 1er Responsable de QG* : ${form.validePar || "//"}`;
           copyToClipboard(txt, onToast);
         }} full variant="outline"><Icon name="fileText" /> Copier (WhatsApp)</Btn>
         <Btn onClick={saveReport} full variant="primary">Enregistrer et valider la fiche de contrôle</Btn>

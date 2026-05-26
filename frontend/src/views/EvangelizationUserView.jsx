@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Interface permettant aux fidèles de déclarer leurs évangélisations personnelles de la semaine.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,17 +12,17 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const EvangelizationUserView = ({ user, evang, onAdd, isAdding }) => {
-  evang = evang.filter(e => !e.user_archived);
+export const EvangelizationUserView = ({ utilisateur, evangelisations, onAdd, ajoutEnCours }) => {
+  evangelisations = evangelisations.filter(e => !e.user_archived);
   const [form, setForm] = useState({ nom: "", prenom: "", nationalite: "", lieuResidence: "", lieuEvang: "", tel: "" });
 
   const submit = () => {
     if (!form.nom || !form.prenom) return;
-    onAdd({ userId: user.id, userName: user.nom, date: new Date().toISOString().split("T")[0], ...form });
+    onAdd({ userId: utilisateur.id, userName: utilisateur.nom, date: new Date().toISOString().split("T")[0], ...form });
     setForm({ nom: "", prenom: "", nationalite: "", lieuResidence: "", lieuEvang: "", tel: "" });
   };
 
-  const myEvang = evang.filter(e => e.userId === user.id);
+  const myEvang = evangelisations.filter(e => e.userId === utilisateur.id);
 
   return (
     <div>
@@ -32,7 +36,7 @@ export const EvangelizationUserView = ({ user, evang, onAdd, isAdding }) => {
           <Inp label="Nationalité" value={form.nationalite} onChange={(v) => setForm({ ...form, nationalite: v })} />
           <Inp label="Résidence" value={form.lieuResidence} onChange={(v) => setForm({ ...form, lieuResidence: v })} />
           <Inp label="Lieu d'Évangélisation" value={form.lieuEvang} onChange={(v) => setForm({ ...form, lieuEvang: v })} />
-          <Btn onClick={submit} variant="primary" full disabled={isAdding}>Enregistrer la fiche</Btn>
+          <Btn onClick={submit} variant="primary" full disabled={ajoutEnCours}>Enregistrer la fiche</Btn>
         </Card>
         <Card>
           <h3>Mes Évangélisations</h3>

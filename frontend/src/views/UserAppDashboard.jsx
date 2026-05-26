@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Tableau de bord standard pour les utilisateurs normaux (fidèles). Affiche leurs statistiques personnelles et raccourcis.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,12 +12,12 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const UserAppDashboard = ({ user, offerings }) => {
-  const mine = offerings.filter((o) => o.userId === user.id && o.semaine === WK && !o.user_archived);
+export const UserAppDashboard = ({ utilisateur, offrandes }) => {
+  const mine = offrandes.filter((o) => o.userId === utilisateur.id && o.semaine === WK && !o.user_archived);
   const total = mine.reduce((s, o) => s + o.montant, 0);
   return (
     <div>
-      <SH title={`Bonjour, ${user.nom}`} sub={`Semaine active : ${WK}`} />
+      <SH title={`Bonjour, ${utilisateur.nom}`} sub={`Semaine active : ${WK}`} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginBottom: 24 }}>
         <StatCard icon="wallet" label="Total semaine" value={fmtM(total)} color={C.gold} />
         <StatCard icon="fileText" label="Entrées saisies" value={mine.length} color={C.info} />

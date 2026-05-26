@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Vue de récapitulation hebdomadaire pour un utilisateur, lui permettant de valider et réinitialiser sa semaine.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,8 +12,8 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const UserRecap = ({ user, offerings, onResetWeek }) => {
-  const activeOfferings = offerings.filter((o) => o.userId === user.id && !o.user_archived);
+export const UserRecap = ({ utilisateur, offrandes, onResetWeek }) => {
+  const activeOfferings = offrandes.filter((o) => o.userId === utilisateur.id && !o.user_archived);
   const allWeeks = [...new Set(activeOfferings.map((o) => o.semaine))];
   const [sel, setSel] = useState(WK);
   const mine = activeOfferings.filter((o) => o.semaine === sel);

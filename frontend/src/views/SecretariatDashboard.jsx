@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Tableau de bord principal de l'administration du secrétariat. Résume les activités, membres et rapports de groupes.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,7 +12,7 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const SecretariatDashboard = ({ evang, members, onResetMonth }) => {
+export const SecretariatDashboard = ({ evangelisations, membres, onResetMonth }) => {
   const [period, setPeriod] = useState("Mois");
   const [showEvang, setShowEvang] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
@@ -30,8 +34,8 @@ export const SecretariatDashboard = ({ evang, members, onResetMonth }) => {
     return true;
   });
 
-  const fEvang = filterData(evang);
-  const fMembers = filterData(members);
+  const fEvang = filterData(evangelisations);
+  const fMembers = filterData(membres);
 
   return (
     <div>

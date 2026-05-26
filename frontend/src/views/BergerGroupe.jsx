@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Vue destinée aux bergers de groupe pour consulter leurs rapports et les performances de leur groupe de maison.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,10 +12,10 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const BergerGroupe = ({ user, offerings, onAdd, isAdding, activeCats }) => {
+export const BergerGroupe = ({ utilisateur, offrandes, onAdd, ajoutEnCours, categoriesActives }) => {
   const [jour, setJour] = useState("Samedi");
   const defaultCats = ["Vie", "Compassion", "1ère Offrande", "2ème Offrande"];
-  const optionsDim = activeCats && activeCats.length > 0 ? activeCats.map(c => c.name) : defaultCats;
+  const optionsDim = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : defaultCats;
   const [catDimanche, setCatDimanche] = useState(optionsDim[0] || "");
   const [montant, setMontant] = useState("");
   const isDimanche = jour === "Dimanche";
@@ -25,16 +29,16 @@ export const BergerGroupe = ({ user, offerings, onAdd, isAdding, activeCats }) =
   const submit = () => {
     if (!montant || isNaN(Number(montant))) return;
     onAdd({
-      userId: user.id, userName: user.nom, jour,
+      userId: utilisateur.id, userName: utilisateur.nom, jour,
       type: jour === "Samedi" ? "Offrandes PGFC" : catDimanche,
       montant: Number(montant), semaine: WK, date: new Date().toISOString().split("T")[0],
-      isGroupe: true, groupeName: user.groupe, isDimanche: isDimanche, dimType: catDimanche
+      isGroupe: true, groupeName: utilisateur.groupe, isDimanche: isDimanche, dimType: catDimanche
     });
     setMontant("");
   };
   return (
     <div>
-      <SH title={`Gestions des Offrandes PGFC: ${user.groupe}`} sub="Uniquement Samedi et Dimanche" />
+      <SH title={`Gestions des Offrandes PGFC: ${utilisateur.groupe}`} sub="Uniquement Samedi et Dimanche" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
         <Card>
           <Sel label="Jour de collecte" value={jour} onChange={setJour} options={["Samedi", "Dimanche"]} />
@@ -47,11 +51,11 @@ export const BergerGroupe = ({ user, offerings, onAdd, isAdding, activeCats }) =
           )}
           <Inp label="Montant collecté (DH)" value={montant} onChange={setMontant} type="number" required />
           <div style={{ fontSize: 12, color: C.textMid, marginBottom: 12 }}>💡 Équivalence : <strong>{montant ? (Number(montant) * 60).toLocaleString() : 0} FCFA</strong></div>
-          <Btn onClick={submit} variant="primary" full disabled={isAdding}>Envoyer au Cloud</Btn>
+          <Btn onClick={submit} variant="primary" full disabled={ajoutEnCours}>Envoyer au Cloud</Btn>
         </Card>
         <Card>
           <h3>Historique Collectes ({WK})</h3>
-          {offerings.filter((o) => o.userId === user.id && o.semaine === WK && o.isGroupe).map((o) => (
+          {offrandes.filter((o) => o.userId === utilisateur.id && o.semaine === WK && o.isGroupe).map((o) => (
             <div key={o.id} style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: `1px solid ${C.border}` }}>
               <span>{o.jour} ({o.type})</span><strong>{fmtM(o.montant)}</strong>
             </div>

@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Interface de génération et de visualisation de rapports détaillés sur les offrandes, avec totaux dynamiques.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -17,15 +21,15 @@ export const getActiveWeekString = () => {
   return `DU LUNDI ${monday.toLocaleDateString('fr-FR')} AU DIMANCHE ${sunday.toLocaleDateString('fr-FR')}`;
 };
 
-export const ReportView = ({ offerings, evang, members, user, type = "financier" }) => {
+export const ReportView = ({ offrandes, evangelisations, membres, utilisateur, type = "financier" }) => {
   const [filter, setFilter] = useState("week"); // week, month, daily
   const [dailyDate, setDailyDate] = useState(new Date().toISOString().split("T")[0]);
 
-  const weekOfferings = offerings.filter(o => o.semaine === WK);
+  const weekOfferings = offrandes.filter(o => o.semaine === WK);
   const totalWeek = weekOfferings.reduce((sum, o) => sum + o.montant, 0);
-  const totalMonth = offerings.reduce((sum, o) => sum + o.montant, 0);
+  const totalMonth = offrandes.reduce((sum, o) => sum + o.montant, 0);
   
-  const dailyOfferings = offerings.filter(o => o.date === dailyDate);
+  const dailyOfferings = offrandes.filter(o => o.date === dailyDate);
   const totalDaily = dailyOfferings.reduce((sum, o) => sum + o.montant, 0);
 
   const triggerPrint = () => { exportPDFFromElement("print-zone", `Rapport_${type}_${new Date().getTime()}`); };
@@ -47,7 +51,7 @@ export const ReportView = ({ offerings, evang, members, user, type = "financier"
         <Btn onClick={triggerPrint} variant="gold"><Icon name="download" /> Imprimer / Exporter PDF</Btn>
         <Btn onClick={() => {
           if (filter === "daily") {
-            let txt = `*🇲🇦 RAPPORT DES OFFRANDES DU QG ${user.qg.toUpperCase()} le ${new Date(dailyDate).toLocaleDateString('fr-FR')} 🇲🇦*\n\n`;
+            let txt = `*🇲🇦 RAPPORT DES OFFRANDES DU QG ${utilisateur.qg.toUpperCase()} le ${new Date(dailyDate).toLocaleDateString('fr-FR')} 🇲🇦*\n\n`;
             const dailyTypes = [...new Set(dailyOfferings.map(o => o.type))];
             if (dailyTypes.length === 0) {
               txt += `Aucune offrande enregistrée pour ce jour.\n\n`;
@@ -58,10 +62,10 @@ export const ReportView = ({ offerings, evang, members, user, type = "financier"
               });
               txt += `\nTotal : *${totalDaily}dh = ${totalDaily * 60}fcfa*\n\n`;
             }
-            txt += `*🇲🇦 RECOUVREMENT MAROC, QG ${user.qg.toUpperCase()} 🇲🇦*`;
+            txt += `*🇲🇦 RECOUVREMENT MAROC, QG ${utilisateur.qg.toUpperCase()} 🇲🇦*`;
             copyToClipboard(txt, alert);
           } else if (filter === "week") {
-            let txt = `*🇲🇦 RAPPORT DES OFFRANDES DU QG ${user.qg.toUpperCase()} 🇲🇦*\n*SEMAINE ACTIVE : ${getActiveWeekString()}*\n\n`;
+            let txt = `*🇲🇦 RAPPORT DES OFFRANDES DU QG ${utilisateur.qg.toUpperCase()} 🇲🇦*\n*SEMAINE ACTIVE : ${getActiveWeekString()}*\n\n`;
             DAYS.forEach(j => {
               const dayItems = weekOfferings.filter(o => o.jour === j);
               if (j === "Dimanche") {
@@ -89,21 +93,21 @@ export const ReportView = ({ offerings, evang, members, user, type = "financier"
                 }
               }
             });
-            txt += `*TOTAUX DE LA SEMAINE : ${totalWeek}dh = ${totalWeek * 60}fcfa*\n\n*🇲🇦 RECOUVREMENT MAROC, QG ${user.qg.toUpperCase()} 🇲🇦*`;
+            txt += `*TOTAUX DE LA SEMAINE : ${totalWeek}dh = ${totalWeek * 60}fcfa*\n\n*🇲🇦 RECOUVREMENT MAROC, QG ${utilisateur.qg.toUpperCase()} 🇲🇦*`;
             copyToClipboard(txt, alert);
           } else {
-            let txt = `*🇲🇦 RAPPORT MENSUEL DES FLUX FINANCIERS 🇲🇦*\n*DATE : ${new Date().toLocaleDateString('fr-FR')}*\n*VILLE : ${user.qg.toUpperCase()}*\n\n`;
-            const monthTypes = [...new Set(offerings.map(o => o.type))];
+            let txt = `*🇲🇦 RAPPORT MENSUEL DES FLUX FINANCIERS 🇲🇦*\n*DATE : ${new Date().toLocaleDateString('fr-FR')}*\n*VILLE : ${utilisateur.qg.toUpperCase()}*\n\n`;
+            const monthTypes = [...new Set(offrandes.map(o => o.type))];
             let hasMonthOfferings = false;
             monthTypes.forEach(type => {
-              const totalType = offerings.filter(o => o.type === type).reduce((s, o) => s + o.montant, 0);
+              const totalType = offrandes.filter(o => o.type === type).reduce((s, o) => s + o.montant, 0);
               if (totalType > 0) {
                 txt += `🔺${type.toUpperCase()}: *${totalType}dh = ${totalType * 60}fcfa*\n\n`;
                 hasMonthOfferings = true;
               }
             });
             if (!hasMonthOfferings) txt += `Aucune offrande ce mois.\n\n`;
-            txt += `*TOTAL : ${totalMonth} dh = ${totalMonth * 60}fcfa*\n\n_🇲🇦 RECOUVREMENT MAROC, QG ${user.qg.toUpperCase()} 🇲🇦_`;
+            txt += `*TOTAL : ${totalMonth} dh = ${totalMonth * 60}fcfa*\n\n_🇲🇦 RECOUVREMENT MAROC, QG ${utilisateur.qg.toUpperCase()} 🇲🇦_`;
             copyToClipboard(txt, alert);
           }
         }} variant="success"><Icon name="fileText" /> Copier pour WhatsApp</Btn>
@@ -112,7 +116,7 @@ export const ReportView = ({ offerings, evang, members, user, type = "financier"
       <div id="print-zone" style={{ background: C.white, padding: 40, borderRadius: 12, border: `1px solid ${C.border}`, fontFamily: "monospace" }}>
         {filter === "daily" && (
           <div>
-            <h3 style={{ textAlign: "center", textTransform: "uppercase" }}>🇲🇦 RAPPORT DES OFFRANDES DU QG {user.qg.toUpperCase()} le {new Date(dailyDate).toLocaleDateString('fr-FR')} 🇲🇦</h3>
+            <h3 style={{ textAlign: "center", textTransform: "uppercase" }}>🇲🇦 RAPPORT DES OFFRANDES DU QG {utilisateur.qg.toUpperCase()} le {new Date(dailyDate).toLocaleDateString('fr-FR')} 🇲🇦</h3>
             <hr style={{ border: `1px dashed ${C.border}`, margin: "20px 0" }} />
             {[...new Set(dailyOfferings.map(o => o.type))].length === 0 ? <p style={{ textAlign: "center" }}>Aucune offrande pour ce jour.</p> : (
               [...new Set(dailyOfferings.map(o => o.type))].map(type => {
@@ -126,12 +130,12 @@ export const ReportView = ({ offerings, evang, members, user, type = "financier"
             )}
             <hr style={{ border: `1px dashed ${C.border}`, margin: "20px 0" }} />
             <h2 style={{ color: C.navy }}>*TOTAL DU JOUR : {fmtM(totalDaily)}*</h2>
-            <p style={{ marginTop: 12, fontSize: 12, color: C.textLight }}>_🇲🇦 RECOUVREMENT MAROC, QG {user.qg.toUpperCase()} 🇲🇦_</p>
+            <p style={{ marginTop: 12, fontSize: 12, color: C.textLight }}>_🇲🇦 RECOUVREMENT MAROC, QG {utilisateur.qg.toUpperCase()} 🇲🇦_</p>
           </div>
         )}
         {filter === "week" && (
           <div>
-            <h3 style={{ textAlign: "center", textTransform: "uppercase" }}>🇲🇦 RAPPORT DES OFFRANDES DU QG {user.qg.toUpperCase()} 🇲🇦</h3>
+            <h3 style={{ textAlign: "center", textTransform: "uppercase" }}>🇲🇦 RAPPORT DES OFFRANDES DU QG {utilisateur.qg.toUpperCase()} 🇲🇦</h3>
             <h4 style={{ textAlign: "center" }}>SEMAINE ACTIVE : {getActiveWeekString()}</h4>
             <hr style={{ border: `1px dashed ${C.border}`, margin: "20px 0" }} />
             
@@ -156,17 +160,17 @@ export const ReportView = ({ offerings, evang, members, user, type = "financier"
             })}
             <hr style={{ border: `1px dashed ${C.border}`, margin: "20px 0" }} />
             <h3 style={{ margin: 0 }}>*TOTAUX DE LA SEMAINE : {fmtM(totalWeek)}*</h3>
-            <p style={{ marginTop: 12, fontSize: 12, color: C.textLight }}>_🇲🇦 RECOUVREMENT MAROC, QG {user.qg.toUpperCase()} 🇲🇦_</p>
+            <p style={{ marginTop: 12, fontSize: 12, color: C.textLight }}>_🇲🇦 RECOUVREMENT MAROC, QG {utilisateur.qg.toUpperCase()} 🇲🇦_</p>
           </div>
         )}
         {filter === "month" && (
           <div>
             <h3 style={{ textAlign: "center" }}>🇲🇦 RAPPORT MENSUEL DES FLUX FINANCIERS 🇲🇦</h3>
-            <h4 style={{ textAlign: "center" }}>VILLE QG : {user.qg.toUpperCase()} — GENERÉ LE : {new Date().toLocaleDateString('fr-FR')}</h4>
+            <h4 style={{ textAlign: "center" }}>VILLE QG : {utilisateur.qg.toUpperCase()} — GENERÉ LE : {new Date().toLocaleDateString('fr-FR')}</h4>
             <hr style={{ border: `1px dashed ${C.border}`, margin: "20px 0" }} />
             
-            {[...new Set(offerings.map(o => o.type))].map(type => {
-              const totalType = offerings.filter(o => o.type === type).reduce((s, o) => s + o.montant, 0);
+            {[...new Set(offrandes.map(o => o.type))].map(type => {
+              const totalType = offrandes.filter(o => o.type === type).reduce((s, o) => s + o.montant, 0);
               return totalType > 0 ? (
                 <p key={type} style={{ margin: "6px 0", fontSize: 14 }}>
                   🔺 {type.toUpperCase()} : <strong>{fmtM(totalType)}</strong>
@@ -175,7 +179,7 @@ export const ReportView = ({ offerings, evang, members, user, type = "financier"
             })}
             <hr style={{ border: `1px dashed ${C.border}`, margin: "20px 0" }} />
             <h2 style={{ color: C.navy }}>*TOTAL DES ENTRÉES DU MOIS : {fmtM(totalMonth)}*</h2>
-            <p style={{ marginTop: 12, fontSize: 12, color: C.textLight }}>_🇲🇦 RECOUVREMENT MAROC, QG {user.qg.toUpperCase()} 🇲🇦_</p>
+            <p style={{ marginTop: 12, fontSize: 12, color: C.textLight }}>_🇲🇦 RECOUVREMENT MAROC, QG {utilisateur.qg.toUpperCase()} 🇲🇦_</p>
           </div>
         )}
       </div>

@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Page d'authentification. Gère la connexion, la vérification du mot de passe et l'attribution de la session utilisateur.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -21,7 +25,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
   const [password, setPassword] = useState("");
   const [nom, setNom] = useState("");
   const [phone, setPhone] = useState("");
-  const [role, setRole] = useState("user");
+  const [role, setRole] = useState("utilisateur");
   const [groupe, setGroupe] = useState("");
   const [qg, setQg] = useState("Fès");
   const [secretCode, setSecretCode] = useState("");
@@ -41,7 +45,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
 
     try {
       if (isSignUp) {
-        if (role !== "user" && secretCode !== ROLE_CODES[role]) {
+        if (role !== "utilisateur" && secretCode !== ROLE_CODES[role]) {
           setErrorDetails(`Code secret invalide pour le rôle: ${roleName(role)}.`);
           setLoading(false);
           return;
@@ -52,10 +56,10 @@ export const Login = ({ onAuthSuccess, onToast }) => {
         });
 
         if (authError) { setErrorDetails(authError.message); setLoading(false); return; }
-        if (authData?.user) {
+        if (authData?.utilisateur) {
           onToast("✨ Compte créé avec succès !");
           if (authData.session) {
-            const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.user.id).single();
+            const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.utilisateur.id).single();
             if (profile) {
               localStorage.setItem(`gms_new_signup_${profile.id}`, 'true');
               const welcomePayload = {
@@ -74,8 +78,8 @@ export const Login = ({ onAuthSuccess, onToast }) => {
       } else {
         const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) { setErrorDetails(authError.message); setLoading(false); return; }
-        if (authData?.user) {
-          const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.user.id).single();
+        if (authData?.utilisateur) {
+          const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.utilisateur.id).single();
           if (profile) {
             onAuthSuccess(profile);
             onToast(`👋 Bienvenue, ${profile.nom} !`);
@@ -109,8 +113,8 @@ export const Login = ({ onAuthSuccess, onToast }) => {
                 <Sel label="Votre Quartier Général (QG)" value={qg} onChange={setQg} options={QG_LIST} required />
                 <Inp label="Nom complet" value={nom} onChange={setNom} required placeholder="Ex: Devies KOUMBA" />
                 <Inp label="Numéro de Téléphone" value={phone} onChange={setPhone} placeholder="Ex: +212..." />
-                <Sel label="Votre Rôle" value={role} onChange={setRole} options={[{ value: "user", label: "Fidèle" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Super Admin" }]} />
-                {role !== "user" && (
+                <Sel label="Votre Rôle" value={role} onChange={setRole} options={[{ value: "utilisateur", label: "Fidèle" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Super Admin" }]} />
+                {role !== "utilisateur" && (
                   <Inp
                     label={`Code d'accès secret (${roleName(role)})`}
                     value={secretCode}

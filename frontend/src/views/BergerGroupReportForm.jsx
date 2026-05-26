@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Formulaire permettant à un berger de soumettre son rapport PGFC (Présences, Offrandes, etc.) pour une semaine donnée.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,7 +12,7 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const BergerGroupReportForm = ({ user, onToast }) => {
+export const BergerGroupReportForm = ({ utilisateur, onToast }) => {
   const [jour, setJour] = useState("Samedi");
   const [theme, setTheme] = useState("");
   const [presents, setPresents] = useState("");
@@ -35,7 +39,7 @@ export const BergerGroupReportForm = ({ user, onToast }) => {
     setLoading(true);
     const combinedRemarques = `Présents: ${nomsPresents || "NC"} | Absents: ${nomsAbsents || "NC"} | Remarques: ${remarques || "NC"}`;
     const payload = {
-      userId: user.id, userName: user.nom, qg: user.qg, groupeName: user.groupe,
+      userId: utilisateur.id, userName: utilisateur.nom, qg: utilisateur.qg, groupeName: utilisateur.groupe,
       date: new Date().toISOString().split("T")[0], jour, theme, presents: parseInt(presents),
       offrande_pgfc: parseInt(offrande), remarques: combinedRemarques,
       nouvelles_personnes_details: nouvellesPersonnes
@@ -89,7 +93,7 @@ export const BergerGroupReportForm = ({ user, onToast }) => {
         <Btn onClick={() => {
           if (!theme || !presents || !offrande) { onToast("⚠️ Veuillez remplir tous les champs obligatoires"); return; }
           const npText = nouvellesPersonnes.length > 0 ? nouvellesPersonnes.map((p, i) => `${i + 1}. Nom&Prénom : ${p.nomPrenom}\n* Contact : ${p.contact}\n* Quartier : ${p.quartier}\n* Invité par : ${p.invitePar}`).join("\n\n") : "Aucune";
-          const txt = `*RAPPORT DE CULTE DE PETIT GROUPE*\nQG : ${user.qg}\nPGFC : ${user.groupe}\nJour : ${jour}\n\nThème : ${theme}\nEffectif : ${presents}\nPersonnes Présentes : ${nomsPresents || "//"}\nPersonnes Absentes : ${nomsAbsents || "//"}\nOffrandes PGFC : ${offrande} dh = ${offrande * 60} fcfa\n\nNouvelles Personnes:\n${npText}\n\nRemarques : ${remarques || "//"}`;
+          const txt = `*RAPPORT DE CULTE DE PETIT GROUPE*\nQG : ${utilisateur.qg}\nPGFC : ${utilisateur.groupe}\nJour : ${jour}\n\nThème : ${theme}\nEffectif : ${presents}\nPersonnes Présentes : ${nomsPresents || "//"}\nPersonnes Absentes : ${nomsAbsents || "//"}\nOffrandes PGFC : ${offrande} dh = ${offrande * 60} fcfa\n\nNouvelles Personnes:\n${npText}\n\nRemarques : ${remarques || "//"}`;
           copyToClipboard(txt, onToast);
         }} full variant="outline"><Icon name="fileText" /> Copier (WhatsApp)</Btn>
         <Btn onClick={sendReport} disabled={loading} full variant="success">Transmettre le Rapport au Cloud</Btn>

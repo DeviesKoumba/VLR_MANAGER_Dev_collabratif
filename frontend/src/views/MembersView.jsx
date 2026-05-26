@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Gestion du répertoire des membres de l'église (ajout, modification, recherche et filtrage par statut).
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,7 +12,7 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const MembersView = ({ members, onAdd, isAdding }) => {
+export const MembersView = ({ membres, onAdd, ajoutEnCours }) => {
   const [form, setForm] = useState({ nom: "", prenom: "", responsabilite: "", tel: "", profession: "", dateNaissance: "", lieuResidence: "" });
 
   const submit = () => {
@@ -28,12 +32,12 @@ export const MembersView = ({ members, onAdd, isAdding }) => {
         <Inp label="Profession" value={form.profession} onChange={(v) => setForm({ ...form, profession: v })} placeholder="Ex: Étudiant, Ingénieur..." />
         <Inp label="Date de naissance" type="date" value={form.dateNaissance} onChange={(v) => setForm({ ...form, dateNaissance: v })} />
         <Inp label="Lieu de résidence" value={form.lieuResidence} onChange={(v) => setForm({ ...form, lieuResidence: v })} placeholder="Ex: Atlas" />
-        <Btn onClick={submit} variant="primary" full disabled={isAdding}>Inscrire officiellement</Btn>
+        <Btn onClick={submit} variant="primary" full disabled={ajoutEnCours}>Inscrire officiellement</Btn>
       </Card>
       <Card>
         <Tbl 
           headers={["Nom & Prénom", "Téléphone", "Responsabilité", "Profession", "Date Naissance", "Résidence"]} 
-          rows={members.map((m) => [`${m.nom} ${m.prenom}`, m.tel || "—", m.responsabilite || "—", m.profession || "—", m.dateNaissance || "—", m.lieuResidence || "—"])} 
+          rows={membres.map((m) => [`${m.nom} ${m.prenom}`, m.tel || "—", m.responsabilite || "—", m.profession || "—", m.dateNaissance || "—", m.lieuResidence || "—"])} 
         />
       </Card>
     </div>

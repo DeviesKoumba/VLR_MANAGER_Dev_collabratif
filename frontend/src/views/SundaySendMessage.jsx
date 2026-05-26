@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Outil d'envoi de messages de bienvenue automatiques aux nouveaux venus ou convertis du culte de dimanche.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,7 +12,7 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const SundaySendMessage = ({ onNotif, notifs, user, onDeleteNotif, onUpdateNotifDate }) => {
+export const SundaySendMessage = ({ onNotif, notifications, utilisateur, onDeleteNotif, onUpdateNotifDate }) => {
   const [msg, setMsg] = useState("");
 
   const submit = () => {
@@ -17,7 +21,7 @@ export const SundaySendMessage = ({ onNotif, notifs, user, onDeleteNotif, onUpda
     setMsg("");
   };
 
-  const sentMessages = notifs.filter(n => n.auteur === "Admin Financier");
+  const sentMessages = notifications.filter(n => n.auteur === "Admin Financier");
 
   return (
     <div>

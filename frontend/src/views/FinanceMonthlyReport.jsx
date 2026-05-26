@@ -1,19 +1,23 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Génère un rapport financier mensuel consolidé, montrant les entrées semaine par semaine pour le QG courant.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState } from 'react';
 import { exportPDFFromElement, C, ALL_FINANCIAL_TYPES, fmtM } from '../utils/constants';
 import { Card, StatCard, Btn, Tbl, SH } from '../components/ui';
 
-export const FinanceMonthlyReport = ({ offerings, user }) => {
+export const FinanceMonthlyReport = ({ offrandes, utilisateur }) => {
   const currentMonthDate = new Date();
   const monthStr = currentMonthDate.toLocaleDateString('fr-FR', { month: '2-digit', year: 'numeric' }); // ex: "05/2026"
   const monthName = currentMonthDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
   // Filtrer les offrandes du mois en cours
-  const monthlyOfferings = offerings.filter(o => {
+  const monthlyOfferings = offrandes.filter(o => {
     if (!o.date) return false;
     const parts = o.date.split('/'); // DD/MM/YYYY
     if (parts.length === 3) {

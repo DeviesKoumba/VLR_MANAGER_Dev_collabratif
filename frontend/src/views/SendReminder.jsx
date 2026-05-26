@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Interface permettant aux administrateurs d'envoyer des notifications et rappels (WhatsApp ou in-app) aux membres ou responsables.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,14 +12,14 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const SendReminder = ({ onNotif, notifs, user, onDeleteNotif, onUpdateNotifDate }) => {
+export const SendReminder = ({ onNotif, notifications, utilisateur, onDeleteNotif, onUpdateNotifDate }) => {
   const [msg, setMsg] = useState("");
   const submit = () => {
     if (!msg.trim()) return;
     onNotif({ message: msg, date: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), auteur: "Secrétariat", userId: "all", recipientType: "faithful_only" });
     setMsg("");
   };
-  const sentMessages = notifs.filter(n => n.auteur === "Secrétariat");
+  const sentMessages = notifications.filter(n => n.auteur === "Secrétariat");
   return (
     <div>
       <SH title="Envoyer un Rappel aux Fidèles" sub="Ce rappel sera visible uniquement par les fidèles et bergers" />

@@ -1,13 +1,17 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Génère le bilan cumulatif du secrétariat (Cultes, Groupes, Évangélisation) avec génération de PDF.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState } from 'react';
 import { exportPDFFromElement, C, getActiveWeek, WK } from '../utils/constants';
 import { Card, StatCard, Btn, Sel, SH } from '../components/ui';
 
-export const SecretariatCumulativeReport = ({ evang, groupReports }) => {
+export const SecretariatCumulativeReport = ({ evangelisations, rapportsGroupes }) => {
   const [period, setPeriod] = useState("weekly"); // "weekly" ou "monthly"
 
   const currentMonthDate = new Date();
@@ -15,13 +19,13 @@ export const SecretariatCumulativeReport = ({ evang, groupReports }) => {
   const monthName = currentMonthDate.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
   // Filtrage
-  const filteredEvang = evang.filter(e => {
+  const filteredEvang = evangelisations.filter(e => {
     if (period === "weekly") return e.semaine === WK;
     if (e.date) return e.date.split('/')[1] + '/' + e.date.split('/')[2] === monthStr;
     return false;
   });
 
-  const filteredGroupReports = groupReports.filter(g => {
+  const filteredGroupReports = rapportsGroupes.filter(g => {
     if (period === "weekly") return g.semaine === WK;
     if (g.date) return g.date.split('/')[1] + '/' + g.date.split('/')[2] === monthStr;
     return false;

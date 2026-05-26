@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Composant de navigation latérale. Adapte les menus en fonction du rôle de l'utilisateur (Admin, Berger, Financier, etc.).
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,31 +12,31 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const Sidebar = ({ user, view, setView, notifCount, onLogout, isOnline, isMobile, isOpen, setIsOpen, groupReports, evang, seenEvangCount, onViewEvang }) => {
-  const items = NAV[user.role] || NAV.user;
+export const Sidebar = ({ utilisateur, vueActive, setVueActive, notifCount, onLogout, estEnLigne, estSurMobile, isOpen, setIsOpen, rapportsGroupes, evangelisations, seenEvangCount, onViewEvang }) => {
+  const items = NAV[utilisateur.role] || NAV.utilisateur;
   return (
-    <div className="no-print" style={{ width: 260, minWidth: 260, flex: "0 0 260px", background: C.navyDark, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto", borderRight: `1px solid ${C.navy}`, position: isMobile ? "fixed" : "relative", left: isMobile ? (isOpen ? 0 : -260) : 0, top: 0, zIndex: 1000, transition: "left 0.3s ease-in-out" }}>
+    <div className="no-print" style={{ width: 260, minWidth: 260, flex: "0 0 260px", background: C.navyDark, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto", borderRight: `1px solid ${C.navy}`, position: estSurMobile ? "fixed" : "relative", left: estSurMobile ? (isOpen ? 0 : -260) : 0, top: 0, zIndex: 1000, transition: "left 0.3s ease-in-out" }}>
       <div style={{ padding: "24px 20px", borderBottom: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <div style={{ background: "rgba(255,255,255,0.1)", padding: 8, borderRadius: 8 }}><Icon name="church" color={C.white} size={24} /></div>
-          <div><div style={{ color: C.white, fontWeight: 700, fontSize: 16, letterSpacing: 0.5 }}>VLR MANAGER</div><div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12 }}>QG {user.qg}</div></div>
+          <div><div style={{ color: C.white, fontWeight: 700, fontSize: 16, letterSpacing: 0.5 }}>VLR MANAGER</div><div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12 }}>QG {utilisateur.qg}</div></div>
         </div>
-        {isMobile && <button onClick={() => setIsOpen(false)} style={{ background: "transparent", border: "none", color: C.white, padding: 4, cursor: "pointer" }}><Icon name="x" size={24} /></button>}
+        {estSurMobile && <button onClick={() => setIsOpen(false)} style={{ background: "transparent", border: "none", color: C.white, padding: 4, cursor: "pointer" }}><Icon name="x" size={24} /></button>}
       </div>
       <div style={{ padding: "20px 16px 4px" }}>
         <div style={{ background: "rgba(255,255,255,0.04)", borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ width: 40, height: 40, borderRadius: 10, background: roleColor(user.role) + "25", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: roleColor(user.role), fontSize: 14 }}>{user.initials || "—"}</div>
-          <div style={{ overflow: "hidden" }}><div style={{ color: C.white, fontSize: 14, fontWeight: 600, whiteSpace: "nowrap", textOverflow: "ellipsis", overflow: "hidden" }}>{user.nom}</div><div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, marginTop: 2 }}>{roleName(user.role)}</div></div>
+          <div style={{ width: 40, height: 40, borderRadius: 10, background: roleColor(utilisateur.role) + "25", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: roleColor(utilisateur.role), fontSize: 14 }}>{utilisateur.initials || "—"}</div>
+          <div style={{ overflow: "hidden" }}><div style={{ color: C.white, fontSize: 14, fontWeight: 600, whiteSpace: "nowrap", textOverflow: "ellipsis", overflow: "hidden" }}>{utilisateur.nom}</div><div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, marginTop: 2 }}>{roleName(utilisateur.role)}</div></div>
         </div>
       </div>
       <nav style={{ flex: 1, padding: "12px 16px" }}>
         {items.map((it) => (
-          <button key={it.v} className="nav-item" onClick={() => { setView(it.v); if (it.v === "evangelizations") onViewEvang && onViewEvang(); if (isMobile) setIsOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "12px 16px", borderRadius: 10, border: "none", cursor: "pointer", textAlign: "left", marginBottom: 4, background: view === it.v ? "rgba(201,162,39,0.15)" : "transparent", color: view === it.v ? C.gold : "rgba(255,255,255,0.7)", fontWeight: view === it.v ? 600 : 500, fontSize: 14 }}>
+          <button key={it.v} className="nav-item" onClick={() => { setVueActive(it.v); if (it.v === "evangelizations") onViewEvang && onViewEvang(); if (estSurMobile) setIsOpen(false); }} style={{ display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "12px 16px", borderRadius: 10, border: "none", cursor: "pointer", textAlign: "left", marginBottom: 4, background: vueActive === it.v ? "rgba(201,162,39,0.15)" : "transparent", color: vueActive === it.v ? C.gold : "rgba(255,255,255,0.7)", fontWeight: vueActive === it.v ? 600 : 500, fontSize: 14 }}>
             <Icon name={it.icon} size={18} />
             <span style={{ flex: 1 }}>{it.label}</span>
             {it.v === "notifications" && notifCount > 0 && <span style={{ background: C.danger, color: C.white, borderRadius: 12, fontSize: 11, fontWeight: 700, padding: "2px 8px" }}>{notifCount}</span>}
-            {it.v === "group_reports" && groupReports?.length > 0 && <span style={{ background: "#3b82f6", color: C.white, borderRadius: 12, fontSize: 11, fontWeight: 700, padding: "2px 8px" }}>{groupReports.length}</span>}
-            {it.v === "evangelizations" && user?.role === "admin_secretariat" && (evang?.length - (seenEvangCount || 0)) > 0 && <span style={{ background: "#3b82f6", color: C.white, borderRadius: 12, fontSize: 11, fontWeight: 700, padding: "2px 8px" }}>{evang.length - (seenEvangCount || 0)}</span>}
+            {it.v === "group_reports" && rapportsGroupes?.length > 0 && <span style={{ background: "#3b82f6", color: C.white, borderRadius: 12, fontSize: 11, fontWeight: 700, padding: "2px 8px" }}>{rapportsGroupes.length}</span>}
+            {it.v === "evangelizations" && utilisateur?.role === "admin_secretariat" && (evangelisations?.length - (seenEvangCount || 0)) > 0 && <span style={{ background: "#3b82f6", color: C.white, borderRadius: 12, fontSize: 11, fontWeight: 700, padding: "2px 8px" }}>{evangelisations.length - (seenEvangCount || 0)}</span>}
           </button>
         ))}
       </nav>

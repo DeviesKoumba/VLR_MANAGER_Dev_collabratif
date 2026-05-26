@@ -85,7 +85,7 @@ export const ICON_PATHS = {
       <path d="M16 3.13a4 4 0 0 1 0 7.75" />
     </>
   ),
-  user: (
+  utilisateur: (
     <>
       <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
       <circle cx="12" cy="7" r="4" />
@@ -275,7 +275,7 @@ export const fallbackCopy = (text, onToast) => {
 
 export const roleName = (r) =>
   ({
-    user: "Fidèle",
+    utilisateur: "Fidèle",
     berger: "Berger",
     admin_financier: "Admin Financier",
     admin_secretariat: "Admin Secrétariat",
@@ -284,7 +284,7 @@ export const roleName = (r) =>
 
 export const roleColor = (r) =>
   ({
-    user: C.info,
+    utilisateur: C.info,
     berger: C.success,
     admin_financier: C.gold,
     admin_secretariat: C.purple,
@@ -292,9 +292,9 @@ export const roleColor = (r) =>
   }[r] || C.text);
 
 export const NAV = {
-  user: [
+  utilisateur: [
     { v: "dashboard", icon: "home", label: "Accueil" },
-    { v: "offerings", icon: "wallet", label: "Mes Offrandes" },
+    { v: "offrandes", icon: "wallet", label: "Mes Offrandes" },
     { v: "evangelizations", icon: "book", label: "Évangélisations" },
     { v: "recap", icon: "chart", label: "Mon Récap" },
     { v: "notifications", icon: "bell", label: "Notifications" },
@@ -303,7 +303,7 @@ export const NAV = {
     { v: "dashboard", icon: "home", label: "Accueil" },
     { v: "groupe", icon: "users", label: "Offrandes PGFC" },
     { v: "group_report", icon: "clipboard", label: "Rapport Culte PGFC" },
-    { v: "offerings", icon: "wallet", label: "Mes Offrandes" },
+    { v: "offrandes", icon: "wallet", label: "Mes Offrandes" },
     { v: "evangelizations", icon: "book", label: "Évangélisations" },
     { v: "recap", icon: "chart", label: "Récap Semaine" },
     { v: "notifications", icon: "bell", label: "Notifications" },
@@ -322,7 +322,7 @@ export const NAV = {
     { v: "dashboard", icon: "home", label: "Tableau de Bord" },
     { v: "group_reports", icon: "clipboard", label: "Rapports Petit Groupe" },
     { v: "evangelizations", icon: "book", label: "Registre Évang." },
-    { v: "members", icon: "users", label: "Liste des Chrétiens" },
+    { v: "membres", icon: "users", label: "Liste des Chrétiens" },
     { v: "control_report", icon: "clipboard", label: "Rapport Culte 120" },
     { v: "report", icon: "fileText", label: "Registre Global Culte" },
     { v: "messages", icon: "messageSquare", label: "Messages / Rappels" },

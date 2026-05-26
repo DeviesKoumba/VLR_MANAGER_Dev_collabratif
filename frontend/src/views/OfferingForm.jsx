@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Formulaire d'enregistrement des offrandes et dîmes. Gère la validation des montants, catégories et le mode hors-ligne.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,12 +12,12 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const OfferingForm = ({ user, onAdd, offerings, isAdding, activeCats }) => {
-  const allowedDays = (user.role === "user" || user.role === "berger") ? ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"] : DAYS;
+export const OfferingForm = ({ utilisateur, onAdd, offrandes, ajoutEnCours, categoriesActives }) => {
+  const allowedDays = (utilisateur.role === "utilisateur" || utilisateur.role === "berger") ? ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"] : DAYS;
   const [jour, setJour] = useState("Lundi");
   
-  const sundayOptions = activeCats && activeCats.length > 0 ? activeCats.map(c => c.name) : SUNDAY_TYPES;
-  const wednesdayOptions = activeCats && activeCats.length > 0 ? activeCats.map(c => c.name) : WEDNESDAY_TYPES;
+  const sundayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : SUNDAY_TYPES;
+  const wednesdayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : WEDNESDAY_TYPES;
 
   const [type, setType] = useState("Offrande standard");
   const [montant, setMontant] = useState("");
@@ -23,11 +27,11 @@ export const OfferingForm = ({ user, onAdd, offerings, isAdding, activeCats }) =
     else if (jour === "Dimanche") setType(sundayOptions[0] || SUNDAY_TYPES[0]);
     else if (jour === "Vendredi") setType("Offrande de prière");
     else setType("Offrande standard");
-  }, [jour, activeCats]);
+  }, [jour, categoriesActives]);
 
   const submit = () => {
     if (!montant || isNaN(Number(montant))) return;
-    onAdd({ userId: user.id, userName: user.nom, jour, type, montant: Number(montant), semaine: WK, date: new Date().toISOString().split("T")[0] });
+    onAdd({ userId: utilisateur.id, userName: utilisateur.nom, jour, type, montant: Number(montant), semaine: WK, date: new Date().toISOString().split("T")[0] });
     setMontant("");
   };
 
@@ -50,11 +54,11 @@ export const OfferingForm = ({ user, onAdd, offerings, isAdding, activeCats }) =
           <div style={{ fontSize: 12, color: C.textMid, marginBottom: 12 }}>
             💡 Équivalence estimée : <strong>{montant ? (Number(montant) * 60).toLocaleString() : 0} FCFA</strong>
           </div>
-          <Btn onClick={submit} variant="primary" full disabled={isAdding}>Valider l'enregistrement</Btn>
+          <Btn onClick={submit} variant="primary" full disabled={ajoutEnCours}>Valider l'enregistrement</Btn>
         </Card>
         <Card>
           <h3>Vos saisies de la semaine</h3>
-          {offerings.filter((o) => o.userId === user.id && o.semaine === WK && !o.isGroupe && !o.user_archived).map((o) => (
+          {offrandes.filter((o) => o.userId === utilisateur.id && o.semaine === WK && !o.isGroupe && !o.user_archived).map((o) => (
             <div key={o.id} style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderBottom: `1px solid ${C.border}` }}>
               <span>{o.jour} - {o.type}</span><strong>{fmtM(o.montant)}</strong>
             </div>

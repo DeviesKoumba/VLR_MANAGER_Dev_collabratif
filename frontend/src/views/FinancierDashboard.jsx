@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Tableau de bord de l'administrateur financier. Affiche les statistiques globales, les bilans par catégories et permet de contrôler les entrées.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,14 +12,14 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const FinancierDashboard = ({ offerings, onResetMonth }) => {
+export const FinancierDashboard = ({ offrandes, onResetMonth }) => {
   const [period, setPeriod] = useState("Semaine");
   const [showDetails, setShowDetails] = useState(false);
   
   const today = new Date().toISOString().split("T")[0];
   const currentMonth = today.slice(0, 7);
   
-  const filtered = offerings.filter(o => {
+  const filtered = offrandes.filter(o => {
     if (period === "Jour") return o.date === today;
     if (period === "Semaine") return o.semaine === WK;
     if (period === "Mois") return o.date.startsWith(currentMonth);

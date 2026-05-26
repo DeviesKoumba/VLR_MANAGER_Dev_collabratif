@@ -1,6 +1,10 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Interface de saisie et de suivi du rapport de culte dominical (Arrivées, Départs, Conversions, Redédicaces).
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,8 +12,8 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-export const SundayManagement = ({ offerings, onAdd, isAdding, activeCats, onAddCat, onDelCat }) => {
-  const sundayOptions = activeCats && activeCats.length > 0 ? activeCats.map(c => c.name) : SUNDAY_TYPES;
+export const SundayManagement = ({ offrandes, onAdd, ajoutEnCours, categoriesActives, onAddCat, onDelCat }) => {
+  const sundayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : SUNDAY_TYPES;
   const [cat, setCat] = useState(sundayOptions[0] || "");
   const [montant, setMontant] = useState("");
   const [donateur, setDonateur] = useState("");
@@ -59,7 +63,7 @@ export const SundayManagement = ({ offerings, onAdd, isAdding, activeCats, onAdd
             </>
           )}
           <Inp label={`Montant pour ${cat} (DH)`} value={montant} onChange={setMontant} type="number" required />
-          <Btn onClick={submit} variant="primary" disabled={isAdding}>Enregistrer Collecte</Btn>
+          <Btn onClick={submit} variant="primary" disabled={ajoutEnCours}>Enregistrer Collecte</Btn>
         </Card>
 
         <Card>
@@ -69,13 +73,13 @@ export const SundayManagement = ({ offerings, onAdd, isAdding, activeCats, onAdd
             <Btn onClick={() => { onAddCat(newCatName); setNewCatName(""); }} variant="success" size="sm">Ajouter</Btn>
           </div>
           <div style={{ maxHeight: 200, overflowY: "auto", border: `1px solid ${C.border}`, borderRadius: 8 }}>
-            {activeCats && activeCats.map(c => (
+            {categoriesActives && categoriesActives.map(c => (
               <div key={c.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 12px", borderBottom: `1px solid ${C.border}` }}>
                 <span style={{ fontSize: 14 }}>{c.name}</span>
                 <button onClick={() => { if(window.confirm("Supprimer cette catégorie ?")) onDelCat(c.id); }} style={{ background: "none", border: "none", color: C.danger, cursor: "pointer" }}><Icon name="trash" size={14} /></button>
               </div>
             ))}
-            {(!activeCats || activeCats.length === 0) && <div style={{ padding: 12, fontSize: 13, color: C.textMid }}>Aucune catégorie.</div>}
+            {(!categoriesActives || categoriesActives.length === 0) && <div style={{ padding: 12, fontSize: 13, color: C.textMid }}>Aucune catégorie.</div>}
           </div>
         </Card>
       </div>

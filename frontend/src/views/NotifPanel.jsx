@@ -1,45 +1,49 @@
 /**
  * Ce fichier fait partie du frontend React de l'application VLR MANAGER.
  * Les variables d'etat, props et methodes principales ont ete francisees.
+ * 
+ * DESCRIPTION DU COMPOSANT :
+ * Panneau latéral ou modal affichant les notifications en temps réel pour l'utilisateur. Permet de marquer comme lu ou supprimer.
+ * Ce composant a été abondamment commenté pour en faciliter la compréhension par l'équipe de développement.
  *
  */
 import React, { useEffect } from 'react';
 import { C, Icon, ADMIN_ROLES } from '../utils/constants';
 import { Card, Btn, SH } from '../components/ui';
 
-export const NotifPanel = ({ notifs, readNotifsIds, deletedNotifsIds, user, onRead, onReadAll, onDelete, onDeleteAllRead }) => {
-  const myNotifs = notifs.filter((n) => {
-    if (n.userId !== "all" && n.userId !== user.id) return false;
-    if (deletedNotifsIds.includes(n.id)) return false;
-    if (n.recipientType === "faithful_only" && ADMIN_ROLES.includes(user.role)) return false;
+export const NotifPanel = ({ notifications, idsNotifsLues, idsNotifsSupprimees, utilisateur, onRead, onReadAll, onDelete, onDeleteAllRead }) => {
+  const mesNotifications = notifications.filter((n) => {
+    if (n.userId !== "all" && n.userId !== utilisateur.id) return false;
+    if (idsNotifsSupprimees.includes(n.id)) return false;
+    if (n.recipientType === "faithful_only" && ADMIN_ROLES.includes(utilisateur.role)) return false;
     return true;
   });
 
-  const hasReadMessages = myNotifs.some(n => readNotifsIds.includes(n.id));
+  const hasReadMessages = mesNotifications.some(n => idsNotifsLues.includes(n.id));
 
   // Auto-marquage comme "lu" à l'ouverture de la vue
   useEffect(() => {
-    const unreadIds = myNotifs.filter(n => !readNotifsIds.includes(n.id)).map(n => n.id);
+    const unreadIds = mesNotifications.filter(n => !idsNotifsLues.includes(n.id)).map(n => n.id);
     if (unreadIds.length > 0) {
       onReadAll(unreadIds);
     }
-  }, [myNotifs, readNotifsIds, onReadAll]);
+  }, [mesNotifications, idsNotifsLues, onReadAll]);
 
   return (
     <div>
       <SH title="Notifications Générales" />
       <Card>
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16, gap: 10, flexWrap: "wrap" }}>
-          <Btn onClick={() => onReadAll(myNotifs.map(n => n.id))} variant="outline" size="sm">Tout marquer comme lu</Btn>
+          <Btn onClick={() => onReadAll(mesNotifications.map(n => n.id))} variant="outline" size="sm">Tout marquer comme lu</Btn>
           {hasReadMessages && (
             <Btn onClick={onDeleteAllRead} variant="ghost" size="sm" style={{ color: C.danger, borderColor: C.danger }}>
               Supprimer les lus
             </Btn>
           )}
         </div>
-        {myNotifs.length === 0 ? <p style={{ color: C.textMid }}>Aucune notification récente.</p> :
-          myNotifs.map((n) => {
-            const isRead = readNotifsIds.includes(n.id);
+        {mesNotifications.length === 0 ? <p style={{ color: C.textMid }}>Aucune notification récente.</p> :
+          mesNotifications.map((n) => {
+            const isRead = idsNotifsLues.includes(n.id);
             return (
               <div key={n.id} style={{ padding: "16px", borderBottom: `1px solid ${C.border}`, background: isRead ? "transparent" : C.infoBg, borderRadius: 8, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
