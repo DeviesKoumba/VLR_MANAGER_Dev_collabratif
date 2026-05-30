@@ -32,13 +32,9 @@ export const NotifPanel = ({ notifications, idsNotifsLues, idsNotifsSupprimees, 
 
   const hasReadMessages = mesNotifications.some(n => idsNotifsLues.includes(n.id));
 
-  // Auto-marquage comme "lu" à l'ouverture de la vue
-  useEffect(() => {
-    const unreadIds = mesNotifications.filter(n => !idsNotifsLues.includes(n.id)).map(n => n.id);
-    if (unreadIds.length > 0) {
-      onReadAll(unreadIds);
-    }
-  }, [mesNotifications, idsNotifsLues, onReadAll]);
+  // --- Auto-marquage supprimé pour éviter la lecture automatique ---
+  // (L'utilisateur doit cliquer explicitement pour lire)
+
 
   // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (

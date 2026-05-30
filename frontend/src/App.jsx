@@ -214,7 +214,7 @@ export default function App() {
           supabase.from("members").select("*").eq("qg", utilisateur.qg).order("id", { ascending: false }),
           localStorage.getItem(`gms_new_signup_${utilisateur.id}`) === 'true' 
             ? supabase.from("notifs").select("*").eq("userId", utilisateur.id).order("id", { ascending: false })
-            : supabase.from("notifs").select("*").eq("qg", utilisateur.qg).or(`userId.eq.${utilisateur.id},idUtilisateur.eq.all`).order("id", { ascending: false }).limit(50),
+            : supabase.from("notifs").select("*").eq("qg", utilisateur.qg).or(`userId.eq.${utilisateur.id},userId.eq.all`).order("id", { ascending: false }).limit(50),
           supabase.from("active_categories").select("*").eq("qg", utilisateur.qg).order("id", { ascending: true }),
           supabase.from("group_reports").select("*").eq("qg", utilisateur.qg).order("id", { ascending: false }),
           utilisateur.role === "super_admin"
@@ -518,7 +518,7 @@ export default function App() {
       message: n.message,
       date: n.date,
       auteur: n.auteur,
-      userId: n.idUtilisateur,
+      userId: n.userId || "all",
       recipientType: n.recipientType || "all",
       qg: utilisateur.qg
     };
@@ -553,7 +553,7 @@ export default function App() {
       message: current.message,
       date: newDate,
       auteur: current.auteur,
-      userId: current.idUtilisateur,
+      userId: current.userId || current.idUtilisateur || "all",
       recipientType: current.recipientType,
       qg: current.qg
     };

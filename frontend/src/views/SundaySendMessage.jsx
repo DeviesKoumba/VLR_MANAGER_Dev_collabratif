@@ -33,7 +33,7 @@ export const SundaySendMessage = ({ onNotif, notifications, utilisateur, onDelet
     setMsg("");
   };
 
-  const sentMessages = notifications.filter(n => n.auteur === "Admin Financier");
+  const sentMessages = notifications.filter(n => n.auteur === "Admin Financier" && !n.admin_archived);
 
   // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (

@@ -31,7 +31,7 @@ export const SendReminder = ({ onNotif, notifications, utilisateur, onDeleteNoti
     onNotif({ message: msg, date: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), auteur: "Secrétariat", userId: "all", recipientType: "faithful_only" });
     setMsg("");
   };
-  const sentMessages = notifications.filter(n => n.auteur === "Secrétariat");
+  const sentMessages = notifications.filter(n => n.auteur === "Secrétariat" && !n.admin_archived);
   // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>

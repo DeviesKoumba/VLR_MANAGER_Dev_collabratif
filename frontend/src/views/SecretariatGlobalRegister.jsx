@@ -48,7 +48,7 @@ export const SecretariatGlobalRegister = () => {
     <div>
       <SH title="Registre Global des Cultes (120 QG)" sub="Copiez chaque rapport pour l'envoyer au siège" />
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        {reports.map(r => (
+        {reports.filter(r => !r.admin_archived).map(r => (
           <Card key={r.id}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
               <div>
@@ -66,7 +66,7 @@ export const SecretariatGlobalRegister = () => {
             </div>
           </Card>
         ))}
-        {reports.length === 0 && <p>Aucun rapport disponible.</p>}
+        {reports.filter(r => !r.admin_archived).length === 0 && <p>Aucun rapport disponible.</p>}
       </div>
     </div>
   );

@@ -328,7 +328,7 @@ export const fallbackCopy = (text, onToast) => {
   // ============================================================================
 export const roleName = (r) =>
   ({
-    utilisateur: "Fidèle",
+    utilisateur: "Membres",
     berger: "Berger",
     admin_financier: "Admin Financier",
     admin_secretariat: "Admin Secrétariat",
@@ -383,7 +383,7 @@ export const NAV = {
     { v: "membres", icon: "users", label: "Liste des Chrétiens" },
     { v: "control_report", icon: "clipboard", label: "Rapport Culte 120" },
     { v: "report", icon: "fileText", label: "Registre Global Culte" },
-    { v: "messages", icon: "messageSquare", label: "Messages / Rappels" },
+    { v: "messages", icon: "send", label: "Envoyer Message" },
     { v: "archives", icon: "archive", label: "Archives" },
   ],
   super_admin: [

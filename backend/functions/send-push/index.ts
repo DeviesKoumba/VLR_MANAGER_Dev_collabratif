@@ -37,9 +37,9 @@ Deno.serve(async (req) => {
     const messaging = getMessaging();
 
     // ─────────────────────────────────────────────────────────────
-    // CAS 1 : Message diffusé à "all" (envoi depuis le PC / appli)
-    // ─────────────────────────────────────────────────────────────
-    if (record.userId === 'all') {
+    // CAS 1 : Message diffusé à tous (envoi depuis le PC / appli)
+    // --------------------------------------------------------------------------------------------------------------------
+    if (!record.userId || record.userId === 'all') {
       // Récupère tous les profils du même QG qui ont un push_token
       const { data: profiles, error } = await supabase
         .from('profiles')

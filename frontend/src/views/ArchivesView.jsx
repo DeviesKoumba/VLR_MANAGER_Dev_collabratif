@@ -18,6 +18,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase, exportPDFFromElement, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TYPES, SUNDAY_TYPES, ALL_FINANCIAL_TYPES, DAYS, ADMIN_ROLES, safeJSONParse, fmtM, copyToClipboard, fallbackCopy, roleName, roleColor, NAV } from '../utils/constants';
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
+import html2pdf from 'html2pdf.js';
 
 
   // ============================================================================
