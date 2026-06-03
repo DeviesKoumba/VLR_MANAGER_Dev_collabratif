@@ -55,11 +55,12 @@ export const Login = ({ onAuthSuccess, onToast }) => {
     try {
       if (isSignUp) {
         if (role !== "utilisateur" && role !== "baptise") {
+          const finalQg = role === "admin_national" ? "NATIONAL" : qg;
           const { data: codeData, error: codeError } = await supabase
             .from("access_codes")
             .select("code")
             .eq("role", role)
-            .eq("qg", qg)
+            .eq("qg", finalQg)
             .single();
 
           if (codeError || !codeData || secretCode !== codeData.code) {
@@ -69,8 +70,9 @@ export const Login = ({ onAuthSuccess, onToast }) => {
           }
         }
 
+        const finalQgForSignup = role === "admin_national" ? "NATIONAL" : qg;
         const { data: authData, error: authError } = await supabase.auth.signUp({
-          email, password, options: { data: { nom, role, phone, groupe: role === "berger" ? groupe : null, qg } }
+          email, password, options: { data: { nom, role, phone, groupe: role === "berger" ? groupe : null, qg: finalQgForSignup } }
         });
 
         if (authError) { setErrorDetails(authError.message); setLoading(false); return; }
@@ -165,10 +167,12 @@ export const Login = ({ onAuthSuccess, onToast }) => {
           <form onSubmit={handleSubmit}>
             {isSignUp && (
               <>
-                <Sel label="Votre Quartier Général (QG)" value={qg} onChange={setQg} options={QG_LIST} required />
+                {role !== "admin_national" && (
+                  <Sel label="Votre Quartier Général (QG)" value={qg} onChange={setQg} options={QG_LIST} required />
+                )}
                 <Inp label="Nom complet" value={nom} onChange={setNom} required placeholder="Ex: Devies KOUMBA" />
                 <Inp label="Numéro de Téléphone" value={phone} onChange={setPhone} placeholder="Ex: +212..." />
-                <Sel label="Votre Rôle" value={role} onChange={setRole} options={[{ value: "utilisateur", label: "Membre" }, { value: "baptise", label: "Baptisé(e)" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Super Admin" }]} />
+                <Sel label="Votre Rôle" value={role} onChange={setRole} options={[{ value: "utilisateur", label: "Membre" }, { value: "baptise", label: "Baptisé(e)" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Super Admin" }, { value: "admin_national", label: "Admin National" }]} />
                 {role !== "utilisateur" && role !== "baptise" && (
                   <Inp
                     label={`Code d'accès secret (${roleName(role)})`}

@@ -21,7 +21,7 @@ export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
   useEffect(() => {
     fetchCodes();
     fetchProfiles();
-  }, []);
+  }, [utilisateur.qg]);
 
   const fetchCodes = async () => {
     const { data } = await supabase.from('access_codes').select('*').eq('qg', utilisateur.qg).order('id');
@@ -29,7 +29,7 @@ export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
   };
 
   const fetchProfiles = async () => {
-    const { data } = await supabase.from('profiles').select('*').order('created_at', { ascending: false });
+    const { data } = await supabase.from('profiles').select('*').eq('qg', utilisateur.qg).order('created_at', { ascending: false });
     if (data) setProfiles(data);
   };
 
@@ -86,7 +86,7 @@ export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
           
           {showCodes && (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
-              {codes.filter(c => c.role !== 'super_admin').map(c => (
+              {codes.filter(c => utilisateur.role === "admin_national" ? c.role !== "admin_national" : c.role !== "super_admin").map(c => (
                 <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 16, border: `1px solid ${C.border}`, borderRadius: 8 }}>
                   <div style={{ fontWeight: 'bold', color: C.primary, textTransform: 'uppercase' }}>{c.role.replace('_', ' ')}</div>
                   <div style={{ display: 'flex', gap: 10 }}>

@@ -75,7 +75,7 @@ export const SundayManagement = ({ utilisateur, offrandes, onAdd, ajoutEnCours, 
     "1ere offrande", "1ère offrande", "premiere offrande", "première offrande", 
     "2eme offrande", "2ème offrande", "deuxieme offrande", "deuxième offrande"
   ].includes(cat.toLowerCase());
-  const showDonateur = !isAnonymous;
+  const showDonateur = !isAnonymous && (jourCollecte === "Mercredi" || jourCollecte === "Dimanche");
 
   const submit = () => {
     if (!montant || isNaN(Number(montant))) return;

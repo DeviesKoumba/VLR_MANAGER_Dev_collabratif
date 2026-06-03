@@ -50,6 +50,7 @@ import { SendReminder } from './views/SendReminder';
 import { ReportView } from './views/ReportView';
 import { SuperAdminDash } from './views/SuperAdminDash';
 import { SystemAdminView } from './views/SystemAdminView';
+import { AdminNationalDash } from './views/AdminNationalDash';
 import { Sidebar } from './views/Sidebar';
 import { ArchivesView } from './views/ArchivesView';
 import { SecretariatCumulativeReport } from './views/SecretariatCumulativeReport';
@@ -65,6 +66,7 @@ export default function App() {
   const [offrandes, setOffrandes] = useState([]);
   const [rapportsGroupes, setRapportsGroupes] = useState([]);
   const [archives, setArchives] = useState([]);
+  const [selectedQgAdmin, setSelectedQgAdmin] = useState(QG_LIST[0]);
   const [evangelisations, setEvangelisations] = useState([]);
   const [membres, setMembres] = useState([]);
   
@@ -142,8 +144,8 @@ export default function App() {
 
     // Fonction générique pour mettre à jour l'état local selon l'événement
     const handleRealtime = (payload, setStateFn) => {
-      // Filtrage QG (sauf super_admin)
-      if (payload.new && payload.new.qg && payload.new.qg !== utilisateur.qg && utilisateur.role !== "super_admin") return;
+      // Filtrage QG (sauf super_admin et admin_national)
+      if (payload.new && payload.new.qg && payload.new.qg !== utilisateur.qg && utilisateur.role !== "super_admin" && utilisateur.role !== "admin_national") return;
       
       if (payload.eventType === 'INSERT') {
         setStateFn((prev) => {
@@ -243,18 +245,34 @@ export default function App() {
 
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
       try {
+        let offQuery = supabase.from("offerings").select("*").order("id", { ascending: false });
+        let evangQuery = supabase.from("evang").select("*").order("id", { ascending: false });
+        let memQuery = supabase.from("members").select("*").order("id", { ascending: false });
+        let catQuery = supabase.from("active_categories").select("*").order("id", { ascending: true });
+        let grQuery = supabase.from("group_reports").select("*").order("id", { ascending: false });
+        let archQuery = supabase.from("archives").select("*").order("id", { ascending: false });
+        let notifQuery = supabase.from("notifs").select("*").order("id", { ascending: false }).limit(50);
+
+        if (utilisateur.role !== "admin_national") {
+           offQuery = offQuery.eq("qg", utilisateur.qg);
+           evangQuery = evangQuery.eq("qg", utilisateur.qg);
+           memQuery = memQuery.eq("qg", utilisateur.qg);
+           catQuery = catQuery.eq("qg", utilisateur.qg);
+           grQuery = grQuery.eq("qg", utilisateur.qg);
+           
+           if (utilisateur.role !== "super_admin") {
+             archQuery = archQuery.eq("qg", utilisateur.qg);
+           }
+           
+           if (localStorage.getItem(`gms_new_signup_${utilisateur.id}`) === 'true') {
+             notifQuery = supabase.from("notifs").select("*").eq("userId", utilisateur.id).order("id", { ascending: false });
+           } else {
+             notifQuery = notifQuery.eq("qg", utilisateur.qg).or(`userId.eq.${utilisateur.id},userId.eq.all`);
+           }
+        }
+
         const [offRes, evangRes, memRes, notifRes, catRes, grRes, archRes] = await Promise.all([
-          supabase.from("offerings").select("*").eq("qg", utilisateur.qg).order("id", { ascending: false }),
-          supabase.from("evang").select("*").eq("qg", utilisateur.qg).order("id", { ascending: false }),
-          supabase.from("members").select("*").eq("qg", utilisateur.qg).order("id", { ascending: false }),
-          localStorage.getItem(`gms_new_signup_${utilisateur.id}`) === 'true' 
-            ? supabase.from("notifs").select("*").eq("userId", utilisateur.id).order("id", { ascending: false })
-            : supabase.from("notifs").select("*").eq("qg", utilisateur.qg).or(`userId.eq.${utilisateur.id},userId.eq.all`).order("id", { ascending: false }).limit(50),
-          supabase.from("active_categories").select("*").eq("qg", utilisateur.qg).order("id", { ascending: true }),
-          supabase.from("group_reports").select("*").eq("qg", utilisateur.qg).order("id", { ascending: false }),
-          utilisateur.role === "super_admin"
-            ? supabase.from("archives").select("*").order("id", { ascending: false })
-            : supabase.from("archives").select("*").eq("qg", utilisateur.qg).order("id", { ascending: false })
+          offQuery, evangQuery, memQuery, notifQuery, catQuery, grQuery, archQuery
         ]);
         if (offRes.data) { setOffrandes(offRes.data); localStorage.setItem("cache_offerings", JSON.stringify(offRes.data)); }
         if (evangRes.data) { setEvangelisations(evangRes.data); localStorage.setItem("cache_evang", JSON.stringify(evangRes.data)); }
@@ -811,7 +829,7 @@ export default function App() {
     } else if (r === "admin_secretariat") {
       evangelisationsAdmin = evangelisationsAdmin.filter(e => !e.secretariat_archived);
       rapportsGroupesAdmin = rapportsGroupesAdmin.filter(g => !g.secretariat_archived);
-    } else if (r === "super_admin") {
+    } else if (r === "super_admin" || r === "admin_national") {
       offrandesAdmin = offrandesAdmin.filter(o => !o.super_admin_archived);
       evangelisationsAdmin = evangelisationsAdmin.filter(e => !e.super_admin_archived);
       rapportsGroupesAdmin = rapportsGroupesAdmin.filter(g => !g.super_admin_archived);
@@ -864,6 +882,18 @@ export default function App() {
       if (vueActive === "cumulative_report") return <SecretariatCumulativeReport evangelisations={evangelisationsAdmin} rapportsGroupes={rapportsGroupesAdmin} />;
       if (vueActive === "archives") return <ArchivesView archives={archives} utilisateur={utilisateur} onArchiveSecretariat={gererArchivageSecretariat} evangelisations={evangelisations} rapportsGroupes={rapportsGroupes} membres={membres} onDeleteArchive={handleDeleteArchive} />;
     }
+    if (r === "admin_national") {
+      const filteredOffrandes = offrandesAdmin.filter(o => o.qg === selectedQgAdmin);
+      const filteredEvang = evangelisationsAdmin.filter(e => e.qg === selectedQgAdmin);
+      const filteredMembres = membres.filter(m => m.qg === selectedQgAdmin);
+
+      if (vueActive === "dashboard" || vueActive === "finances") return <FinancierDashboard offrandes={filteredOffrandes} />;
+      if (vueActive === "secretariat") return <SecretariatDashboard evangelisations={filteredEvang} membres={filteredMembres} />;
+      if (vueActive === "users") return <SuperAdminUsersView membres={filteredMembres} />;
+      if (vueActive === "system_users") return <SystemAdminView utilisateur={{ ...utilisateur, qg: selectedQgAdmin }} onToast={afficherAlerte} mode="users" globalData={{ membres }} />;
+      if (vueActive === "system_codes") return <SystemAdminView utilisateur={{ ...utilisateur, qg: selectedQgAdmin }} onToast={afficherAlerte} mode="codes" />;
+      return <FinancierDashboard offrandes={filteredOffrandes} />;
+    }
     if (r === "super_admin") {
       if (vueActive === "dashboard") return <SuperAdminDash offrandes={offrandesAdmin} evangelisations={evangelisationsAdmin} membres={membres} onReset={handleResetData} setVueActive={setVueActive} />;
       if (vueActive === "finances") return <FinancierDashboard offrandes={offrandesAdmin} onResetMonth={handleResetMonthFinances} />;
@@ -889,7 +919,7 @@ export default function App() {
   return (
     <div onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEndEvent} style={{ display: "flex", height: "100vh", width: "100vw", overflow: "hidden", background: C.bg, fontFamily: "system-ui, sans-serif" }}>
       {estSurMobile && menuLateralOuvert && <div onClick={() => setMenuLateralOuvert(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 998 }} />}
-      <Sidebar utilisateur={utilisateur} vueActive={vueActive} setVueActive={setVueActive} notifCount={unreadCount} onLogout={handleLogout} estEnLigne={estEnLigne} estSurMobile={estSurMobile} isOpen={menuLateralOuvert} setIsOpen={setMenuLateralOuvert} rapportsGroupes={rapportsGroupes} evangelisations={evangelisations} seenEvangCount={lastSeenEvangCount} onViewEvang={() => { const n = evangelisations.length; setLastSeenEvangCount(n); localStorage.setItem('gms_seen_evang', String(n)); }} seenGroupReportsCount={lastSeenGroupReportsCount} onViewGroupReports={() => { const n = rapportsGroupes.length; setLastSeenGroupReportsCount(n); localStorage.setItem('gms_seen_gr', String(n)); }} />
+      <Sidebar utilisateur={utilisateur} vueActive={vueActive} setVueActive={setVueActive} notifCount={unreadCount} onLogout={handleLogout} estEnLigne={estEnLigne} estSurMobile={estSurMobile} isOpen={menuLateralOuvert} setIsOpen={setMenuLateralOuvert} rapportsGroupes={rapportsGroupes} evangelisations={evangelisations} seenEvangCount={lastSeenEvangCount} onViewEvang={() => { const n = evangelisations.length; setLastSeenEvangCount(n); localStorage.setItem('gms_seen_evang', String(n)); }} seenGroupReportsCount={lastSeenGroupReportsCount} onViewGroupReports={() => { const n = rapportsGroupes.length; setLastSeenGroupReportsCount(n); localStorage.setItem('gms_seen_gr', String(n)); }} selectedQgAdmin={selectedQgAdmin} setSelectedQgAdmin={setSelectedQgAdmin} />
       <main style={{ flex: 1, display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden", position: "relative" }}>
         {estSurMobile && (
           <div className="no-print" style={{ background: C.white, padding: "16px 20px", display: "flex", alignItems: "center", borderBottom: `1px solid ${C.border}`, zIndex: 10 }}>

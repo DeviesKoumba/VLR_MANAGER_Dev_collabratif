@@ -34,9 +34,9 @@ CREATE TABLE public.profiles (
   id          UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   nom         TEXT,
   role        TEXT NOT NULL DEFAULT 'utilisateur'
-                CHECK (role IN ('utilisateur','baptise','berger','admin_financier','admin_secretariat','super_admin')),
+                CHECK (role IN ('utilisateur','baptise','berger','admin_financier','admin_secretariat','super_admin','admin_national')),
   qg          TEXT NOT NULL DEFAULT 'Fès'
-                CHECK (qg IN ('Fès','Rabat','Meknès','Casablanca')),
+                CHECK (qg IN ('Fès','Rabat','Meknès','Casablanca','NATIONAL')),
   phone       TEXT,
   groupe      TEXT,                        -- Nom du PGFC (pour les bergers)
   push_token  TEXT,                        -- Token FCM pour les notifs push
@@ -120,7 +120,7 @@ CREATE POLICY "Lecture offerings du même QG"
   USING (
     qg = (SELECT p.qg FROM public.profiles p WHERE p.id = auth.uid())
     OR
-    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'super_admin')
+    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role IN ('super_admin', 'admin_national'))
   );
 
 CREATE POLICY "Insertion offerings authentifiée"
@@ -182,7 +182,7 @@ CREATE POLICY "Lecture evang du même QG"
   USING (
     qg = (SELECT p.qg FROM public.profiles p WHERE p.id = auth.uid())
     OR
-    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'super_admin')
+    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role IN ('super_admin', 'admin_national'))
   );
 
 CREATE POLICY "Insertion evang authentifiée"
@@ -238,7 +238,7 @@ CREATE POLICY "Lecture members du même QG"
   USING (
     qg = (SELECT p.qg FROM public.profiles p WHERE p.id = auth.uid())
     OR
-    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'super_admin')
+    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role IN ('super_admin', 'admin_national'))
   );
 
 CREATE POLICY "Insertion members authentifiée"
@@ -391,7 +391,7 @@ CREATE POLICY "Lecture group_reports du même QG"
   USING (
     qg = (SELECT p.qg FROM public.profiles p WHERE p.id = auth.uid())
     OR
-    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'super_admin')
+    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role IN ('super_admin', 'admin_national'))
   );
 
 CREATE POLICY "Insertion group_reports (berger ou admin)"
@@ -447,7 +447,7 @@ CREATE POLICY "Lecture cult_reports du même QG"
   USING (
     qg = (SELECT p.qg FROM public.profiles p WHERE p.id = auth.uid())
     OR
-    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'super_admin')
+    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role IN ('super_admin', 'admin_national'))
   );
 
 CREATE POLICY "Insertion cult_reports (admin)"
@@ -501,7 +501,7 @@ CREATE POLICY "Lecture archives du même QG"
   USING (
     qg = (SELECT p.qg FROM public.profiles p WHERE p.id = auth.uid())
     OR
-    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'super_admin')
+    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role IN ('super_admin', 'admin_national'))
   );
 
 CREATE POLICY "Insertion archives (admin)"
@@ -548,7 +548,7 @@ CREATE POLICY "Lecture publique des codes d'accès"
 CREATE POLICY "Modification des codes par Super Admin"
   ON public.access_codes FOR ALL
   USING (
-    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'super_admin')
+    EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role IN ('super_admin', 'admin_national'))
   );
 
 -- Insertion des codes par défaut pour chaque QG
