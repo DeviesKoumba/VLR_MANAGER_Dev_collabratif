@@ -25,18 +25,18 @@ import html2pdf from 'html2pdf.js';
   // ============================================================================
 export const EvangelizationUserView = ({ utilisateur, evangelisations, onAdd, ajoutEnCours }) => {
   evangelisations = evangelisations.filter(e => !e.user_archived);
-  // 📦 État local (State) : Variables réactives de l'interface
-  const [form, setForm] = useState({ nom: "", prenom: "", nationalite: "", lieuResidence: "", lieuEvang: "", tel: "" });
+  //  État local (State) : Variables réactives de l'interface
+  const [form, setForm] = useState({ nom: "", prenom: "", nationalite: "", lieuResidence: "", lieuEvang: "", tel: "", a_confesse: "" });
 
   const submit = () => {
-    if (!form.nom || !form.prenom) return;
+    if (!form.nom || !form.prenom || !form.a_confesse) return;
     onAdd({ userId: utilisateur.id, userName: utilisateur.nom, date: new Date().toISOString().split("T")[0], ...form });
-    setForm({ nom: "", prenom: "", nationalite: "", lieuResidence: "", lieuEvang: "", tel: "" });
+    setForm({ nom: "", prenom: "", nationalite: "", lieuResidence: "", lieuEvang: "", tel: "", a_confesse: "" });
   };
 
   const myEvang = evangelisations.filter(e => e.userId === utilisateur.id);
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Évangélisation" sub="Enregistrez les âmes que vous avez gagnées au Seigneur" />
@@ -45,6 +45,7 @@ export const EvangelizationUserView = ({ utilisateur, evangelisations, onAdd, aj
           <h3>Nouvelle Fiche Évangélisation</h3>
           <Inp label="Nom de la personne" value={form.nom} onChange={(v) => setForm({ ...form, nom: v })} required />
           <Inp label="Prénom" value={form.prenom} onChange={(v) => setForm({ ...form, prenom: v })} required />
+          <Sel label="A confessé Jésus ?" value={form.a_confesse} onChange={(v) => setForm({ ...form, a_confesse: v })} options={["", "Oui", "Non"]} required />
           <Inp label="Téléphone" value={form.tel} onChange={(v) => setForm({ ...form, tel: v })} placeholder="Ex: +212..." suffix={<Icon name="phone" size={16} color={C.textLight} />} />
           <Inp label="Nationalité" value={form.nationalite} onChange={(v) => setForm({ ...form, nationalite: v })} />
           <Inp label="Résidence" value={form.lieuResidence} onChange={(v) => setForm({ ...form, lieuResidence: v })} />
@@ -53,7 +54,7 @@ export const EvangelizationUserView = ({ utilisateur, evangelisations, onAdd, aj
         </Card>
         <Card>
           <h3>Mes Évangélisations</h3>
-          <Tbl headers={["Nom", "Prénom", "Téléphone", "Nationalité", "Résidence", "Lieu"]} rows={myEvang.map((e) => [e.nom, e.prenom, e.tel || "—", e.nationalite || "—", e.lieuResidence || "—", e.lieuEvang || "—"])} />
+          <Tbl headers={["Nom", "Prénom", "Téléphone", "Nationalité", "Résidence", "Lieu", "Confessé ?"]} rows={myEvang.map((e) => [e.nom, e.prenom, e.tel || "", e.nationalite || "", e.lieuResidence || "", e.lieuEvang || "", e.a_confesse || ""])} />
         </Card>
       </div>
     </div>

@@ -24,7 +24,7 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const MembersView = ({ membres, onAdd, ajoutEnCours }) => {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [form, setForm] = useState({ nom: "", prenom: "", responsabilite: "", tel: "", profession: "", dateNaissance: "", lieuResidence: "" });
 
   const submit = () => {
@@ -33,7 +33,7 @@ export const MembersView = ({ membres, onAdd, ajoutEnCours }) => {
     setForm({ nom: "", prenom: "", responsabilite: "", tel: "", profession: "", dateNaissance: "", lieuResidence: "" });
   };
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
       <Card>
@@ -50,7 +50,7 @@ export const MembersView = ({ membres, onAdd, ajoutEnCours }) => {
       <Card>
         <Tbl 
           headers={["Nom & Prénom", "Téléphone", "Responsabilité", "Profession", "Date Naissance", "Résidence"]} 
-          rows={membres.map((m) => [`${m.nom} ${m.prenom}`, m.tel || "—", m.responsabilite || "—", m.profession || "—", m.dateNaissance || "—", m.lieuResidence || "—"])} 
+          rows={membres.map((m) => [`${m.nom} ${m.prenom}`, m.tel || "", m.responsabilite || "", m.profession || "", m.dateNaissance || "", m.lieuResidence || ""])} 
         />
       </Card>
     </div>

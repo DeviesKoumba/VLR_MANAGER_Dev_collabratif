@@ -24,7 +24,7 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const SecretariatDashboard = ({ evangelisations, membres, onResetMonth }) => {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [period, setPeriod] = useState("Mois");
   const [showEvang, setShowEvang] = useState(false);
   const [showMembers, setShowMembers] = useState(false);
@@ -39,17 +39,18 @@ export const SecretariatDashboard = ({ evangelisations, membres, onResetMonth })
   };
 
   const filterData = (data) => data.filter(item => {
-    if (!item.date) return period === "Global";
-    if (period === "Jour") return item.date === today;
-    if (period === "Semaine") return isThisWeek(item.date);
-    if (period === "Mois") return item.date.startsWith(currentMonth);
+    const d = item.date || (item.created_at ? item.created_at.split("T")[0] : null);
+    if (!d) return period === "Global";
+    if (period === "Jour") return d === today;
+    if (period === "Semaine") return isThisWeek(d);
+    if (period === "Mois") return d.startsWith(currentMonth);
     return true;
   });
 
   const fEvang = filterData(evangelisations);
   const fMembers = filterData(membres);
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 16, flexWrap: "wrap", gap: 16 }}>
@@ -63,7 +64,7 @@ export const SecretariatDashboard = ({ evangelisations, membres, onResetMonth })
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginBottom: 24 }}>
         <StatCard icon="book" label={`Évangélisations (${period})`} value={fEvang.length} color={C.purple} />
-        <StatCard icon="users" label={`Nouveaux Membres (${period})`} value={fMembers.length} color={C.success} />
+        <StatCard icon="users" label={`Membres (${period})`} value={fMembers.length} color={C.success} />
       </div>
       
       <Card style={{ marginBottom: 24 }}>
@@ -106,7 +107,7 @@ export const SecretariatDashboard = ({ evangelisations, membres, onResetMonth })
       
       <Card>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: showMembers ? 16 : 0, cursor: "pointer" }} onClick={() => setShowMembers(!showMembers)}>
-          <h3 style={{ margin: 0, color: C.navy }}>Détail des Nouveaux Membres</h3>
+          <h3 style={{ margin: 0, color: C.navy }}>Détail des Membres</h3>
           <Btn variant="outline" size="sm" type="button" style={{ pointerEvents: "none" }}>{showMembers ? "Masquer" : "Afficher les détails"}</Btn>
         </div>
         

@@ -24,7 +24,7 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const BergerGroupReportForm = ({ utilisateur, onToast }) => {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [jour, setJour] = useState("Samedi");
   const [theme, setTheme] = useState("");
   const [presents, setPresents] = useState("");
@@ -47,26 +47,26 @@ export const BergerGroupReportForm = ({ utilisateur, onToast }) => {
   };
 
   const sendReport = async () => {
-    if (!theme || !presents || !offrande) { onToast("⚠️ Veuillez remplir tous les champs obligatoires"); return; }
+    if (!theme || !presents || !offrande) { onToast(" Veuillez remplir tous les champs obligatoires"); return; }
     setLoading(true);
     const combinedRemarques = `Présents: ${nomsPresents || "NC"} | Absents: ${nomsAbsents || "NC"} | Remarques: ${remarques || "NC"}`;
     const payload = {
       userId: utilisateur.id, userName: utilisateur.nom, qg: utilisateur.qg, groupeName: utilisateur.groupe,
       date: new Date().toISOString().split("T")[0], jour, theme, presents: parseInt(presents),
-      offrande_pgfc: parseInt(offrande), remarques: combinedRemarques,
+      offrandes: parseInt(offrande), remarques: combinedRemarques,
       nouvelles_personnes_details: nouvellesPersonnes
     };
     const { error } = await supabase.from("group_reports").insert([payload]);
     setLoading(false);
     if (!error) {
-      onToast("✅ Rapport de Petit Groupe envoyé avec succès !");
+      onToast(" Rapport de Petit Groupe envoyé avec succès !");
       setTheme(""); setPresents(""); setNomsPresents(""); setNomsAbsents(""); setOffrande(""); setRemarques(""); setNouvellesPersonnes([]);
     } else {
-      onToast("❌ Erreur lors de l'envoi du rapport.");
+      onToast(" Erreur Supabase : " + error.message);
     }
   };
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <Card>
       <h3>Rapport de Culte Petit Groupe (PGFC)</h3>
@@ -104,7 +104,7 @@ export const BergerGroupReportForm = ({ utilisateur, onToast }) => {
 
       <div style={{ display: "flex", gap: 12, marginTop: 16 }}>
         <Btn onClick={() => {
-          if (!theme || !presents || !offrande) { onToast("⚠️ Veuillez remplir tous les champs obligatoires"); return; }
+          if (!theme || !presents || !offrande) { onToast(" Veuillez remplir tous les champs obligatoires"); return; }
           const npText = nouvellesPersonnes.length > 0 ? nouvellesPersonnes.map((p, i) => `${i + 1}. Nom&Prénom : ${p.nomPrenom}\n* Contact : ${p.contact}\n* Quartier : ${p.quartier}\n* Invité par : ${p.invitePar}`).join("\n\n") : "Aucune";
           const txt = `*RAPPORT DE CULTE DE PETIT GROUPE*\nQG : ${utilisateur.qg}\nPGFC : ${utilisateur.groupe}\nJour : ${jour}\n\nThème : ${theme}\nEffectif : ${presents}\nPersonnes Présentes : ${nomsPresents || "//"}\nPersonnes Absentes : ${nomsAbsents || "//"}\nOffrandes PGFC : ${offrande} dh = ${offrande * 60} fcfa\n\nNouvelles Personnes:\n${npText}\n\nRemarques : ${remarques || "//"}`;
           copyToClipboard(txt, onToast);

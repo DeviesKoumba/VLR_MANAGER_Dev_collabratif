@@ -25,7 +25,7 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const SecretariatGroupReportsView = ({ rapportsGroupes, onDelete }) => {
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Rapports Petit Groupe (PGFC)" sub="Suivi des cellules et des nouvelles personnes" />

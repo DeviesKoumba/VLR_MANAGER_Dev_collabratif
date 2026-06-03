@@ -24,15 +24,15 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const GroupReportCard = ({ r, onDelete }) => {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [show, setShow] = useState(false);
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <Card>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 8 }}>
         <div>
           <h3 style={{ margin: "0 0 4px", color: C.navy, fontSize: 15 }}>{r.groupeName} ({r.jour})</h3>
-          <div style={{ fontSize: 12, color: C.textLight }}>Par {r.userName} — {r.date}</div>
+          <div style={{ fontSize: 12, color: C.textLight }}>Par {r.userName}  {r.date}</div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <div style={{ background: C.gold + "20", color: C.gold, padding: "4px 8px", borderRadius: 4, fontWeight: "bold", fontSize: 12 }}>Effectif : {r.presents}</div>
@@ -40,13 +40,13 @@ export const GroupReportCard = ({ r, onDelete }) => {
         </div>
       </div>
       <Btn onClick={() => setShow(!show)} variant="outline" size="sm" full>
-        {show ? "▲ Masquer les détails" : "▼ Voir les détails"}
+        {show ? " Masquer les détails" : " Voir les détails"}
       </Btn>
       {show && (
         <div style={{ marginTop: 12 }}>
           <div style={{ background: C.bg, padding: 12, borderRadius: 8, marginBottom: 12 }}>
             <p style={{ margin: "0 0 4px", fontSize: 14 }}><strong>Thème :</strong> {r.theme}</p>
-            <p style={{ margin: "0 0 4px", fontSize: 14 }}><strong>Offrandes :</strong> {r.offrande_pgfc} DH</p>
+            <p style={{ margin: "0 0 4px", fontSize: 14 }}><strong>Offrandes :</strong> {r.offrandes} DH</p>
             <p style={{ margin: 0, fontSize: 14 }}><strong>Détails :</strong> {r.remarques}</p>
           </div>
           {r.nouvelles_personnes_details && r.nouvelles_personnes_details.length > 0 && (

@@ -18,7 +18,7 @@
 import React from 'react';
 import { C, Icon } from '../../utils/constants';
 
-// ═══════════════════════════════ BASE UI COMPONENTS ═══════════════════════════════
+//  BASE UI COMPONENTS 
 export const Card = ({ children, style = {} }) => (
   <div className="no-print dynamic-card" style={{ background: C.white, borderRadius: 12, border: `1px solid ${C.border}`, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.05)", ...style }}>
     {children}
@@ -72,7 +72,7 @@ export const Btn = ({ children, onClick, variant = "primary", size = "md", disab
   const ss = { sm: { p: "6px 14px", fs: 12 }, md: { p: "10px 20px", fs: 14 } };
   const v = vs[variant] || vs.primary, s = ss[size] || ss.md;
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <button
       type={type}

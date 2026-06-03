@@ -36,7 +36,7 @@ export const NotifPanel = ({ notifications, idsNotifsLues, idsNotifsSupprimees, 
   // (L'utilisateur doit cliquer explicitement pour lire)
 
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Notifications Générales" />
@@ -52,7 +52,7 @@ export const NotifPanel = ({ notifications, idsNotifsLues, idsNotifsSupprimees, 
         {mesNotifications.length === 0 ? <p style={{ color: C.textMid }}>Aucune notification récente.</p> :
           mesNotifications.map((n) => {
             const isRead = idsNotifsLues.includes(n.id);
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
             return (
               <div key={n.id} style={{ padding: "16px", borderBottom: `1px solid ${C.border}`, background: isRead ? "transparent" : C.infoBg, borderRadius: 8, marginBottom: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>

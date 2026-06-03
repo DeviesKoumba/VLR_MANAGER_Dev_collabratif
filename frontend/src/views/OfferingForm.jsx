@@ -25,17 +25,18 @@ import html2pdf from 'html2pdf.js';
   // ============================================================================
 export const OfferingForm = ({ utilisateur, onAdd, offrandes, ajoutEnCours, categoriesActives }) => {
   const allowedDays = (utilisateur.role === "utilisateur" || utilisateur.role === "berger") ? ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"] : DAYS;
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [jour, setJour] = useState("Lundi");
   
   const sundayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : SUNDAY_TYPES;
   const wednesdayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : WEDNESDAY_TYPES;
 
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [type, setType] = useState("Offrande standard");
+  const [subSoutien, setSubSoutien] = useState("Soutien Communautaire");
   const [montant, setMontant] = useState("");
 
-  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
+  //  Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     if (jour === "Mercredi") setType(wednesdayOptions[0] || WEDNESDAY_TYPES[0]);
     else if (jour === "Dimanche") setType(sundayOptions[0] || SUNDAY_TYPES[0]);
@@ -45,11 +46,12 @@ export const OfferingForm = ({ utilisateur, onAdd, offrandes, ajoutEnCours, cate
 
   const submit = () => {
     if (!montant || isNaN(Number(montant))) return;
-    onAdd({ userId: utilisateur.id, userName: utilisateur.nom, jour, type, montant: Number(montant), semaine: WK, date: new Date().toISOString().split("T")[0] });
+    const finalType = (type === "Soutien" || type === "Soutiens") ? subSoutien : type;
+    onAdd({ userId: utilisateur.id, userName: utilisateur.nom, jour, type: finalType, montant: Number(montant), semaine: WK, date: new Date().toISOString().split("T")[0] });
     setMontant("");
   };
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Saisir une Contribution" sub="Remplissez les informations de vos offrandes" />
@@ -57,17 +59,22 @@ export const OfferingForm = ({ utilisateur, onAdd, offrandes, ajoutEnCours, cate
         <Card>
           <Sel label="Jour de collecte" value={jour} onChange={setJour} options={allowedDays} />
           {jour === "Mercredi" ? (
-            <Sel label="Catégorie (Culte Enseignement)" value={type} onChange={setType} options={WEDNESDAY_TYPES} />
+            <Sel label="Catégorie (Culte Enseignement)" value={type} onChange={setType} options={wednesdayOptions} />
           ) : jour === "Dimanche" ? (
-            <Sel label="Catégorie (Culte Dimanche)" value={type} onChange={setType} options={SUNDAY_TYPES} />
+            <Sel label="Catégorie (Culte Dimanche)" value={type} onChange={setType} options={sundayOptions} />
           ) : (
             <div style={{ marginBottom: 16, padding: "10px", background: C.infoBg, borderRadius: 8, color: C.info, fontSize: 14 }}>
               <strong>Type défini :</strong> {type}
             </div>
           )}
+
+          {(type === "Soutien" || type === "Soutiens") && (
+            <Sel label="Spécifier le type de Soutien" value={subSoutien} onChange={setSubSoutien} options={["Soutien Communautaire", "Soutien Impact", "Soutien Gaius 3j", "Soutien Missions"]} />
+          )}
+
           <Inp label="Montant en Dirhams (DH)" value={montant} onChange={setMontant} type="number" required />
           <div style={{ fontSize: 12, color: C.textMid, marginBottom: 12 }}>
-            💡 Équivalence estimée : <strong>{montant ? (Number(montant) * 60).toLocaleString() : 0} FCFA</strong>
+             Équivalence estimée : <strong>{montant ? (Number(montant) * 60).toLocaleString() : 0} FCFA</strong>
           </div>
           <Btn onClick={submit} variant="primary" full disabled={ajoutEnCours}>Valider l'enregistrement</Btn>
         </Card>

@@ -24,7 +24,7 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const FinancierDashboard = ({ offrandes, onResetMonth }) => {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [period, setPeriod] = useState("Semaine");
   const [showDetails, setShowDetails] = useState(false);
   
@@ -38,7 +38,7 @@ export const FinancierDashboard = ({ offrandes, onResetMonth }) => {
     return true;
   });
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 16, flexWrap: "wrap", gap: 16 }}>
@@ -78,7 +78,14 @@ export const FinancierDashboard = ({ offrandes, onResetMonth }) => {
                   filtered.map(o => (
                     <tr key={o.id} className="dynamic-row" style={{ borderBottom: `1px solid ${C.border}` }}>
                       <td style={{ padding: "12px 8px" }}>{o.date} ({o.jour})</td>
-                      <td style={{ padding: "12px 8px" }}>{o.userName}</td>
+                      <td style={{ padding: "12px 8px" }}>
+                        {o.userName}
+                        {o.adminEntry && (
+                          <span style={{ display: 'block', fontSize: 11, color: C.textLight }}>
+                            (Saisie par : {o.responsabilite || "Intendant"})
+                          </span>
+                        )}
+                      </td>
                       <td style={{ padding: "12px 8px" }}>{o.type}</td>
                       <td style={{ padding: "12px 8px", fontWeight: "bold", color: C.gold }}>{fmtM(o.montant)}</td>
                     </tr>

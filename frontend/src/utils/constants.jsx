@@ -23,7 +23,7 @@ import { Share } from '@capacitor/share';
 import html2pdf from 'html2pdf.js';
 
 
-// ═══════════════════════════════ THEME & COLORS ═══════════════════════════════
+//  THEME & COLORS 
 export const C = {
   navy: "#1B3A6B",
   navyDark: "#0F2347",
@@ -54,7 +54,7 @@ export const C = {
   // ============================================================================
 export const QG_LIST = ["Fès", "Rabat", "Meknès", "Casablanca"];
 
-// ═══════════════════════════════ SVG ICONS SYSTEM ═══════════════════════════════
+//  SVG ICONS SYSTEM 
 export const ICON_PATHS = {
   church: (
     <>
@@ -210,6 +210,60 @@ export const ICON_PATHS = {
       <polyline points="7 10 12 15 17 10" />
       <line x1="12" y1="15" x2="12" y2="3" />
     </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </>
+  ),
+  lockGear: (
+    <>
+      {/* Cadenas */}
+      <rect x="2" y="10" width="13" height="11" rx="2" ry="2" />
+      <path d="M4 10V6a4.5 4.5 0 0 1 9 0v4" />
+      <circle cx="8.5" cy="15.5" r="1.5" />
+      {/* Roue crantée (Gear) */}
+      <circle cx="17" cy="17" r="3" />
+      <path d="M17 12v1.5" />
+      <path d="M17 20.5v1.5" />
+      <path d="M12 17h1.5" />
+      <path d="M20.5 17h1.5" />
+      <path d="M13.5 13.5l1 1" />
+      <path d="M19.5 19.5l1 1" />
+      <path d="M13.5 20.5l1-1" />
+      <path d="M19.5 13.5l1-1" />
+    </>
+  ),
+  userGear: (
+    <>
+      {/* Fenêtre d'application */}
+      <rect x="2" y="3" width="18" height="15" rx="2" ry="2" />
+      <path d="M2 7h18" />
+      <circle cx="5.5" cy="5" r="0.1" />
+      <circle cx="8.5" cy="5" r="0.1" />
+      <circle cx="11.5" cy="5" r="0.1" />
+
+      {/* Profil utilisateur */}
+      <circle cx="8" cy="11.5" r="1.5" />
+      <path d="M4.5 16.5v-1a3.5 3.5 0 0 1 7 0v1" />
+
+      {/* Lignes de texte */}
+      <path d="M13.5 10.5h4" />
+      <path d="M13.5 13h4" />
+      <path d="M13.5 15.5h2" />
+
+      {/* Roue crantée (Gear) en bas à droite */}
+      <circle cx="18" cy="18" r="2.5" />
+      <path d="M18 14v1.5" />
+      <path d="M18 20.5v1.5" />
+      <path d="M14 18h1.5" />
+      <path d="M20.5 18h1.5" />
+      <path d="M15.2 15.2l1 1" />
+      <path d="M20.8 20.8l1 1" />
+      <path d="M15.2 20.8l1-1" />
+      <path d="M20.8 15.2l1-1" />
+    </>
   )
 };
 
@@ -222,7 +276,7 @@ export const Icon = ({ name, size = 18, color = "currentColor", strokeWidth = 2,
   </svg>
 );
 
-// ═══════════════════════════════ CONFIGURATION SUPABASE ═══════════════════════════════
+//  CONFIGURATION SUPABASE 
 export const supabaseUrl = "https://enmfptrzmqjofgetcxnr.supabase.co";
   // ============================================================================
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
@@ -266,8 +320,8 @@ export const SUNDAY_TYPES = ["Vie", "Compassion", "1ère Offrande", "2ème Offra
 export const ALL_FINANCIAL_TYPES = [
   ...new Set([
     ...WEDNESDAY_TYPES, ...SUNDAY_TYPES, "Offrande standard", "Offrande de prière", 
-    "Offrandes PGFC", "Culte de prières", "Prière des Bureaux", 
-    "Décès de la Mère du Past.Patience", "Gadal Natsal", "Prémices"
+    "Offrandes PGFC", "Culte de prières",  
+   "Gadal Natsal", "Prémices"
   ])
 ];
 
@@ -276,7 +330,7 @@ export const ALL_FINANCIAL_TYPES = [
   // ============================================================================
 export const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 
-// Rôles considérés comme "administrateurs" — ne reçoivent PAS les messages fidèles
+// Rôles considérés comme "administrateurs"  ne reçoivent PAS les messages fidèles
 export const ADMIN_ROLES = ["admin_financier", "admin_secretariat", "super_admin"];
 
   // ============================================================================
@@ -303,7 +357,7 @@ export const fmtM = (dh) => `${new Intl.NumberFormat("fr-FR").format(dh)} dhs = 
 export const copyToClipboard = (text, onToast) => {
   if (navigator.clipboard && window.isSecureContext) {
     navigator.clipboard.writeText(text).then(() => {
-      if (onToast) onToast("📋 Texte copié !");
+      if (onToast) onToast(" Texte copié !");
     }).catch(() => fallbackCopy(text, onToast));
   } else {
     fallbackCopy(text, onToast);
@@ -319,7 +373,7 @@ export const fallbackCopy = (text, onToast) => {
   document.body.appendChild(textArea);
   textArea.focus(); textArea.select();
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
-  try { document.execCommand('copy'); if (onToast) onToast("📋 Texte copié !"); } catch (err) { if (onToast) onToast("❌ Échec de copie."); }
+  try { document.execCommand('copy'); if (onToast) onToast(" Texte copié !"); } catch (err) { if (onToast) onToast(" Échec de copie."); }
   document.body.removeChild(textArea);
 };
 
@@ -371,7 +425,7 @@ export const NAV = {
     { v: "dashboard", icon: "home", label: "Tableau de Bord" },
     { v: "daily", icon: "calendar", label: "Récap Journalier" },
     { v: "weekly", icon: "calendar", label: "Récap Hebdo" },
-    { v: "sunday", icon: "church", label: "Gestion Dimanche" },
+    { v: "sunday", icon: "church", label: "Gestion Semaine" },
     { v: "messages", icon: "send", label: "Envoyer Message" },
     { v: "report", icon: "fileText", label: "Générer Rapport Fin." },
     { v: "archives", icon: "archive", label: "Archives" },
@@ -380,7 +434,7 @@ export const NAV = {
     { v: "dashboard", icon: "home", label: "Tableau de Bord" },
     { v: "group_reports", icon: "clipboard", label: "Rapports Petit Groupe" },
     { v: "evangelizations", icon: "book", label: "Registre Évang." },
-    { v: "membres", icon: "users", label: "Liste des Chrétiens" },
+    { v: "membres", icon: "users", label: "Membres" },
     { v: "control_report", icon: "clipboard", label: "Rapport Culte 120" },
     { v: "report", icon: "fileText", label: "Registre Global Culte" },
     { v: "messages", icon: "send", label: "Envoyer Message" },
@@ -391,6 +445,8 @@ export const NAV = {
     { v: "finances", icon: "wallet", label: "Finances" },
     { v: "secretariat", icon: "clipboard", label: "Secrétariat" },
     { v: "users", icon: "users", label: "Membres" },
+    { v: "system_users", icon: "userGear", label: "Gestion des comptes" },
+    { v: "system_codes", icon: "lockGear", label: "Gestion des codes" },
     { v: "archives", icon: "archive", label: "Archives" },
   ],
 };

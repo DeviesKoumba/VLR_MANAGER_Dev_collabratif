@@ -24,14 +24,14 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const SecretariatControlReport = ({ utilisateur, onToast }) => {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [form, setForm] = useState({
     predicateur: "", responsabilite: "Compagnon d’œuvre", theme: "", texte_base: "",
     livre: "", respect: "Oui", actuel: "0", mobilise: "0", arrive: "0", global: "0",
     validePar: ""
   });
   
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [nouveauxList, setNouveauxList] = useState([]);
   const [newPerson, setNewPerson] = useState({ nom: "", contact: "", quartier: "", invitePar: "" });
 
@@ -57,15 +57,15 @@ export const SecretariatControlReport = ({ utilisateur, onToast }) => {
     };
     const { error } = await supabase.from("cult_reports").insert([payload]);
     if (!error) {
-      onToast("🚀 Rapport 120 QG enregistré !");
+      onToast(" Rapport 120 QG enregistré !");
       setForm({ predicateur: "", responsabilite: "Compagnon d’œuvre", theme: "", texte_base: "", livre: "", respect: "Oui", actuel: "0", mobilise: "0", arrive: "0", global: "0", validePar: "" });
       setNouveauxList([]);
     } else {
-      onToast("❌ Erreur d'enregistrement.");
+      onToast(" Erreur d'enregistrement.");
     }
   };
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <Card>
       <h3>Modèle Rapport de Contrôle du Culte 120 QG</h3>
@@ -112,7 +112,7 @@ export const SecretariatControlReport = ({ utilisateur, onToast }) => {
       <Inp label="Validé par (1er Responsable QG)" value={form.validePar} onChange={(v) => setForm({...form, validePar: v})} />
       <div style={{ display: "flex", gap: 12, marginTop: 16 }}>
         <Btn onClick={() => {
-          const txt = `⛔ *MODÈLE RAPPORT DE CONTRÔLE DU CULTE 120 QG*⛔\n\n# Pays : Maroc\n# QG : ${utilisateur.qg}\n# *Date* : ${new Date().toLocaleDateString('fr-FR')}\n- Nom du Prédicateur: ${form.predicateur || "//"}\n- Niveau de Responsabilité : ${form.responsabilite}\n\n♦️ *THÈME PRÊCHÉ* : ${form.theme || "//"}\n👉 *Texte de Base* : ${form.texte_base || "//"}\n👉 *Livre* : ${form.livre || "//"}\n\n⁉️ *A t-il RESPECTÉ les ORIENTATIONS* ? ${form.respect}\n\n👫 *OPÉRATION 120 QG*\n- Effectif actuel : ${form.actuel}\n- Effectif mobilisé : ${form.mobilise}\n- Effectif arrivé au Culte (sans les enfants) : ${form.arrive}\n- Nombre de nouvelles personnes : ${nouveauxList.length}\n- Effectif global(Avec les enfants) : ${form.global}\n\n*IDENTIFICATION DES NOUVELLES PERSONNES*:\n${formattedNouveaux || "//"}\n\n*Validé par le 1er Responsable de QG* : ${form.validePar || "//"}`;
+          const txt = ` *MODÈLE RAPPORT DE CONTRÔLE DU CULTE 120 QG*\n\n# Pays : Maroc\n# QG : ${utilisateur.qg}\n# *Date* : ${new Date().toLocaleDateString('fr-FR')}\n- Nom du Prédicateur: ${form.predicateur || "//"}\n- Niveau de Responsabilité : ${form.responsabilite}\n\n *THÈME PRÊCHÉ* : ${form.theme || "//"}\n *Texte de Base* : ${form.texte_base || "//"}\n *Livre* : ${form.livre || "//"}\n\n *A t-il RESPECTÉ les ORIENTATIONS* ? ${form.respect}\n\n *OPÉRATION 120 QG*\n- Effectif actuel : ${form.actuel}\n- Effectif mobilisé : ${form.mobilise}\n- Effectif arrivé au Culte (sans les enfants) : ${form.arrive}\n- Nombre de nouvelles personnes : ${nouveauxList.length}\n- Effectif global(Avec les enfants) : ${form.global}\n\n*IDENTIFICATION DES NOUVELLES PERSONNES*:\n${formattedNouveaux || "//"}\n\n*Validé par le 1er Responsable de QG* : ${form.validePar || "//"}`;
           copyToClipboard(txt, onToast);
         }} full variant="outline"><Icon name="fileText" /> Copier (WhatsApp)</Btn>
         <Btn onClick={saveReport} full variant="primary">Enregistrer et valider la fiche de contrôle</Btn>

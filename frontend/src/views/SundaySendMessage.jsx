@@ -24,7 +24,7 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const SundaySendMessage = ({ onNotif, notifications, utilisateur, onDeleteNotif, onUpdateNotifDate }) => {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [msg, setMsg] = useState("");
 
   const submit = () => {
@@ -35,7 +35,7 @@ export const SundaySendMessage = ({ onNotif, notifications, utilisateur, onDelet
 
   const sentMessages = notifications.filter(n => n.auteur === "Admin Financier" && !n.admin_archived);
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Envoyer un Message aux Fidèles" sub="Ce message sera visible uniquement par les fidèles et bergers" />

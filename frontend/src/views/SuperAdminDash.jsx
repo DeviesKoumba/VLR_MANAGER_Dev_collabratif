@@ -23,27 +23,30 @@ import html2pdf from 'html2pdf.js';
   // ============================================================================
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
-export const SuperAdminDash = ({ offrandes, evangelisations, membres, onReset, setVueActive }) => (
-  <div>
-    <SH title="Super Administration Générale" sub="Contrôle absolu de l'écosystème GMS" />
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginBottom: 24 }}>
-      <StatCard onClick={() => setVueActive("finances")} icon="wallet" label="Fonds Cloud" value={fmtM(offrandes.reduce((s, o) => s + o.montant, 0))} color={C.gold} sub="Cliquez pour voir les finances" />
-      <StatCard onClick={() => setVueActive("secretariat")} icon="book" label="Fiches Évang." value={evangelisations.length} color={C.purple} sub="Cliquez pour voir le registre" />
-      <StatCard onClick={() => setVueActive("users")} icon="users" label="Membres" value={membres.length} color={C.success} sub="Cliquez pour voir la liste" />
-    </div>
-    <div style={{ marginTop: 40, padding: 24, border: `1px solid ${C.danger}`, borderRadius: 12, background: C.dangerBg }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, color: C.danger, marginBottom: 10 }}>
-        <Icon name="alert" size={24} />
-        <h3 style={{ margin: 0 }}>Zone Dangereuse</h3>
+export const SuperAdminDash = ({ offrandes, evangelisations, membres, onReset, setVueActive }) => {
+  return (
+    <div>
+      <SH title="Super Administration Générale" sub="Contrôle absolu de l'écosystème GMS" />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginBottom: 24 }}>
+        <StatCard onClick={() => setVueActive("finances")} icon="wallet" label="Fonds Cloud" value={fmtM(offrandes.reduce((s, o) => s + o.montant, 0))} color={C.gold} sub="Cliquez pour voir les finances" />
+        <StatCard onClick={() => setVueActive("secretariat")} icon="book" label="Fiches Évang." value={evangelisations.length} color={C.purple} sub="Cliquez pour voir le registre" />
+        <StatCard onClick={() => setVueActive("users")} icon="users" label="Membres" value={membres.length} color={C.success} sub="Cliquez pour voir la liste" />
       </div>
-      <p style={{ color: C.danger, fontSize: 14, marginBottom: 16 }}>
-        Attention : Cette action va effacer <strong>toutes les offrandes, évangélisations et membres</strong> de la base de données de l'église. Action irréversible.
-      </p>
-      <Btn onClick={onReset} variant="danger">
-        <Icon name="trash" /> Réinitialiser la base de données
-      </Btn>
-    </div>
-  </div>
-);
 
-// ═══════════════════════════════ SIDEBAR RESPONSIVE ═══════════════════════════════
+      <div style={{ marginTop: 40, padding: 24, border: `1px solid ${C.danger}`, borderRadius: 12, background: C.dangerBg }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, color: C.danger, marginBottom: 10 }}>
+          <Icon name="alert" size={24} />
+          <h3 style={{ margin: 0 }}>Zone Dangereuse</h3>
+        </div>
+        <p style={{ color: C.danger, fontSize: 14, marginBottom: 16 }}>
+          Attention : Cette action va effacer <strong>toutes les offrandes, évangélisations et membres</strong> de la base de données de l'église. Action irréversible.
+        </p>
+        <Btn onClick={onReset} variant="danger">
+          <Icon name="trash" /> Réinitialiser la base de données
+        </Btn>
+      </div>
+    </div>
+  );
+};
+
+//  SIDEBAR RESPONSIVE 

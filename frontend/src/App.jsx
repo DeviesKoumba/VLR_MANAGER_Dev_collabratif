@@ -25,7 +25,7 @@ import { C, QG_LIST, ICON_PATHS, Icon, supabase, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from './components/ui';
 
 
-// ═══════════════════════════════ LOGIN & REGISTRATION ═══════════════════════════════
+//  LOGIN & REGISTRATION 
 import { Login } from './views/Login';
 import { NotifPanel } from './views/NotifPanel';
 import { UserAppDashboard } from './views/UserAppDashboard';
@@ -49,6 +49,7 @@ import { SecretariatGlobalRegister } from './views/SecretariatGlobalRegister';
 import { SendReminder } from './views/SendReminder';
 import { ReportView } from './views/ReportView';
 import { SuperAdminDash } from './views/SuperAdminDash';
+import { SystemAdminView } from './views/SystemAdminView';
 import { Sidebar } from './views/Sidebar';
 import { ArchivesView } from './views/ArchivesView';
 import { SecretariatCumulativeReport } from './views/SecretariatCumulativeReport';
@@ -56,26 +57,27 @@ import { SecretariatCumulativeReport } from './views/SecretariatCumulativeReport
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export default function App() {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [utilisateur, setUtilisateur] = useState(null);
   const [vueActive, setVueActive] = useState("dashboard");
 
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [offrandes, setOffrandes] = useState([]);
   const [rapportsGroupes, setRapportsGroupes] = useState([]);
   const [archives, setArchives] = useState([]);
   const [evangelisations, setEvangelisations] = useState([]);
   const [membres, setMembres] = useState([]);
   
-  // 🟢 CORRECTION INITIALISATION VIDE (Evite le clignotement)
+  //  CORRECTION INITIALISATION VIDE (Evite le clignotement)
   const [notifications, setNotifications] = useState([]);
 
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [idsNotifsLues, setIdsNotifsLues] = useState([]);
   const [lastSeenEvangCount, setLastSeenEvangCount] = useState(() => parseInt(localStorage.getItem('gms_seen_evang') || '0', 10));
+  const [lastSeenGroupReportsCount, setLastSeenGroupReportsCount] = useState(() => parseInt(localStorage.getItem('gms_seen_gr') || '0', 10));
   const [idsNotifsSupprimees, setIdsNotifsSupprimees] = useState([]);
 
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [estEnLigne, setEstEnLigne] = useState(true);
   const [verificationAuth, setVerificationAuth] = useState(true);
   const [chargementEnCours, setChargementEnCours] = useState(false);
@@ -83,20 +85,30 @@ export default function App() {
   const [messageAlerte, setMessageAlerte] = useState(null);
   const [categoriesActives, setCategoriesActives] = useState([]);
 
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [estSurMobile, setEstSurMobile] = useState(false);
   const [menuLateralOuvert, setMenuLateralOuvert] = useState(false);
   const [debutToucher, setDebutToucher] = useState(null);
   const [finToucher, setFinToucher] = useState(null);
 
-  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
+  //  Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
     const handleResize = () => setEstSurMobile(window.innerWidth <= 800);
+    const handleOnline = () => setEstEnLigne(true);
+    const handleOffline = () => setEstEnLigne(false);
+    
     handleResize();
+    setEstEnLigne(navigator.onLine);
+    
     window.addEventListener("resize", handleResize);
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
   }, []);
 
   const afficherAlerte = (msg) => {
@@ -104,7 +116,7 @@ export default function App() {
     setTimeout(() => setMessageAlerte((current) => (current === msg ? null : current)), 4000);
   };
 
-  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
+  //  Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     if (utilisateur) {
       setIdsNotifsLues(safeJSONParse(`gms_read_notifs_${utilisateur.id}`, []));
@@ -115,16 +127,16 @@ export default function App() {
     }
   }, [utilisateur]);
 
-  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
+  //  Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     const timer = setTimeout(() => { setVerificationAuth(false); }, 2000);
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
     return () => clearTimeout(timer);
   }, []);
 
 
 
-  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
+  //  Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     if (!utilisateur) return;
 
@@ -168,7 +180,7 @@ export default function App() {
         }
       });
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
     return () => { 
       supabase.removeChannel(sub1);
       supabase.removeChannel(sub2);
@@ -177,7 +189,7 @@ export default function App() {
 
 
 
-  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
+  //  Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
     const checkActiveSession = async () => {
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
@@ -194,9 +206,9 @@ export default function App() {
     checkActiveSession();
   }, []);
 
-  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
+  //  Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => {
-  // 📡 Fonction de récupération de données (Fetch) depuis Supabase
+  //  Fonction de récupération de données (Fetch) depuis Supabase
     const fetchDonnees = async () => {
       if (!navigator.onLine) {
         setOffrandes(safeJSONParse("cache_offerings", []));
@@ -206,6 +218,29 @@ export default function App() {
         return;
       }
       setChargementEnCours(true);
+
+      // --- SYNCHRONISATION HORS-LIGNE AUTOMATIQUE ---
+      const queue = safeJSONParse("gms_offline_queue", []);
+      if (queue.length > 0) {
+        let hasError = false;
+        for (const item of queue) {
+          try {
+            const payloadToSync = { ...item.data };
+            if (payloadToSync.id && typeof payloadToSync.id === 'string' && payloadToSync.id.startsWith('temp-')) {
+              delete payloadToSync.id;
+            }
+            if (item.action === "offering") await supabase.from("offerings").insert([payloadToSync]);
+            if (item.action === "evangelisations") await supabase.from("evang").insert([payloadToSync]);
+          } catch (e) {
+            hasError = true;
+          }
+        }
+        if (!hasError) {
+          localStorage.removeItem("gms_offline_queue");
+          afficherAlerte(" Données hors-ligne synchronisées avec succès !");
+        }
+      }
+
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
       try {
         const [offRes, evangRes, memRes, notifRes, catRes, grRes, archRes] = await Promise.all([
@@ -249,13 +284,13 @@ export default function App() {
     }
   };
 
-  // 🔄 Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
+  //  Hook useEffect : Gère les effets de bord (appels API, écouteurs, synchro)
   useEffect(() => { if (utilisateur) { demanderPermissionPush(utilisateur.id); } }, [utilisateur]);
 
   
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererArchivageFinances = async (type, customName) => {
-    if (!estEnLigne) { afficherAlerte("⚠️ Connexion requise."); return; }
+    if (!estEnLigne) { afficherAlerte(" Connexion requise."); return; }
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       const rawData = offrandes.filter(o => o.qg === utilisateur.qg && !o.admin_archived);
@@ -270,7 +305,7 @@ export default function App() {
         const byDay = {};
         const DAYS_ORDER = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
         data.forEach(o => {
-          const d = o.jour || "—";
+          const d = o.jour || "";
           if (!byDay[d]) byDay[d] = { jour: d, offrandes: [], total: 0 };
           byDay[d].offrandes.push({ type: o.type, montant: o.montant, donateur: o.donateur || "" });
           byDay[d].total += (o.montant || 0);
@@ -280,13 +315,13 @@ export default function App() {
         return { semaine: WK, jours, grandTotal };
       };
 
-      // Structure rapport MOIS: groupé par Semaine → Jour
+      // Structure rapport MOIS: groupé par Semaine  Jour
       const buildMonthReport = (data) => {
         const byWeek = {};
         data.forEach(o => {
           const w = o.semaine || "Sem";
           if (!byWeek[w]) byWeek[w] = { semaine: w, jours: {}, total: 0 };
-          const d = o.jour || "—";
+          const d = o.jour || "";
           if (!byWeek[w].jours[d]) byWeek[w].jours[d] = { jour: d, offrandes: [], total: 0 };
           byWeek[w].jours[d].offrandes.push({ type: o.type, montant: o.montant, donateur: o.donateur || "" });
           byWeek[w].jours[d].total += (o.montant || 0);
@@ -303,7 +338,11 @@ export default function App() {
       const reportData = type === "semaine" ? buildWeekReport(rawData) : buildMonthReport(rawData);
       reportData.typeArchive = type;
       const payload = { qg: utilisateur.qg, type: "finances", periode, data: reportData };
-      await supabase.from("archives").insert([payload]);
+      const { error } = await supabase.from("archives").insert([payload]);
+      if (error) {
+        afficherAlerte("Erreur DB Archives: " + error.message);
+        return;
+      }
 
       if (type === "mois") {
         await supabase.from("offerings").update({ admin_archived: true }).eq("qg", utilisateur.qg);
@@ -313,17 +352,17 @@ export default function App() {
       }
       const { data: archData } = await supabase.from('archives').select('*');
       if (archData) setArchives(archData);
-      afficherAlerte(`✅ Archive "${periode}" créée.`);
-    } catch (err) { afficherAlerte("❌ Erreur d'archivage."); }
+      afficherAlerte(` Archive "${periode}" créée.`);
+    } catch (err) { afficherAlerte(" Erreur d'archivage."); }
   };
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleResetMonthFinances = () => gererArchivageFinances("mois");
 
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererReinitialisationSemaineUtilisateur = async (semaine) => {
-    if (!estEnLigne) { afficherAlerte("⚠️ Connexion requise pour réinitialiser."); return; }
-    const confirm = window.confirm(`❓ Êtes-vous sûr de vouloir masquer vos données de la semaine ${semaine} ? (Elles resteront visibles pour l'administration)`);
+    if (!estEnLigne) { afficherAlerte(" Connexion requise pour réinitialiser."); return; }
+    const confirm = window.confirm(` Êtes-vous sûr de vouloir masquer vos données de la semaine ${semaine} ? (Elles resteront visibles pour l'administration)`);
     if (!confirm) return;
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
@@ -333,15 +372,15 @@ export default function App() {
       setOffrandes(p => p.map(o => (o.userId === utilisateur.id && o.semaine === semaine) ? { ...o, user_archived: true } : o));
       setEvangelisations(p => p.map(e => (e.userId === utilisateur.id && e.semaine === semaine) ? { ...e, user_archived: true } : e));
       
-      afficherAlerte("🗑️ Semaine réinitialisée.");
+      afficherAlerte(" Semaine réinitialisée.");
     } catch (err) {
-      afficherAlerte("❌ Erreur de réinitialisation.");
+      afficherAlerte(" Erreur de réinitialisation.");
     }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererArchivageSecretariat = async (type, customName) => {
-    if (!estEnLigne) { afficherAlerte("⚠️ Connexion requise."); return; }
+    if (!estEnLigne) { afficherAlerte(" Connexion requise."); return; }
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       const monthEvang = evangelisations.filter(o => o.qg === utilisateur.qg && !o.admin_archived);
@@ -356,7 +395,11 @@ export default function App() {
         ? `Semaine ${WK} - ${new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
         : new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
       const payload = { qg: utilisateur.qg, type: "evangelisations", periode, data: { typeArchive: type, evangelisations: monthEvang, membres: monthMembers, rapportsGroupes: monthGroupReports, cultReports: monthCultReports } };
-      await supabase.from("archives").insert([payload]);
+      const { error } = await supabase.from("archives").insert([payload]);
+      if (error) {
+        afficherAlerte("Erreur DB Archives: " + error.message);
+        return;
+      }
       if (type === "mois") {
         await supabase.from("evang").update({ admin_archived: true }).eq("qg", utilisateur.qg);
         await supabase.from("group_reports").update({ admin_archived: true }).eq("qg", utilisateur.qg);
@@ -371,129 +414,143 @@ export default function App() {
       }
       const { data: archData } = await supabase.from('archives').select('*');
       if (archData) setArchives(archData);
-      afficherAlerte(`✅ Archive "${periode}" créée.`);
-    } catch (err) { afficherAlerte("❌ Erreur d'archivage."); }
+      afficherAlerte(` Archive "${periode}" créée.`);
+    } catch (err) { afficherAlerte(" Erreur d'archivage."); }
   };
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleResetMonthEvang = () => gererArchivageSecretariat("mois");
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererAjoutOffrande = async (newOff) => {
     const payload = { ...newOff, qg: utilisateur.qg };
     const localItem = { id: "temp-" + Date.now(), ...payload };
     setOffrandes((p) => [localItem, ...p]);
     if (!estEnLigne) {
-      const queue = safeJSONParse("gms_offline_queue", []); queue.push({ action: "offering", data: payload }); localStorage.setItem("gms_offline_queue", JSON.stringify(queue)); afficherAlerte("📥 Saisie locale enregistrée"); return;
+      const queue = safeJSONParse("gms_offline_queue", []); queue.push({ action: "offering", data: payload }); localStorage.setItem("gms_offline_queue", JSON.stringify(queue)); afficherAlerte(" Saisie locale enregistrée"); return;
     }
     setAjoutEnCours(true);
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
-      const { data } = await supabase.from("offerings").insert([payload]).select();
-      if (data) {
-        setOffrandes((p) => {
-          if (p.some(i => i.id === data[0].id && i.id !== localItem.id)) return p.filter(i => i.id !== localItem.id);
-          return p.map((item) => (item.id === localItem.id ? data[0] : item));
-        });
-        afficherAlerte("✅ Offrande synchronisée !");
+      const { data, error } = await supabase.from("offerings").insert([payload]).select();
+      if (error) {
+        setOffrandes((p) => p.filter(item => item.id !== localItem.id));
+        afficherAlerte(" Erreur Supabase : " + error.message);
+      } else if (data) {
+        setOffrandes((p) => p.map((item) => (item.id === localItem.id ? data[0] : item)));
+        afficherAlerte(" Offrande envoyéé!!!");
       }
-    } catch (err) { } finally { setAjoutEnCours(false); }
+    } catch (err) {
+      setOffrandes((p) => p.filter(item => item.id !== localItem.id));
+      afficherAlerte(" Erreur de connexion.");
+    } finally {
+      setAjoutEnCours(false);
+    }
   };
 
 
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererSuppressionOffrande = async (id) => {
-    if (!estEnLigne) { afficherAlerte("⚠️ Impossible de supprimer hors-ligne."); return; }
-    if (window.confirm("🗑️ Êtes-vous sûr de vouloir supprimer cette offrande ?")) {
+    if (!estEnLigne) { afficherAlerte("Impossible de supprimer hors-ligne."); return; }
+    if (window.confirm(" Êtes-vous sûr de vouloir supprimer cette offrande ?")) {
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
       try {
         await supabase.from("offerings").update({ admin_archived: true }).eq("id", id);
         setOffrandes((p) => p.map(o => o.id === id ? { ...o, admin_archived: true } : o));
-        afficherAlerte("🗑️ Offrande supprimée.");
-      } catch (err) { afficherAlerte("❌ Erreur de suppression."); }
+        afficherAlerte("Offrande supprimée.");
+      } catch (err) { afficherAlerte("Erreur de suppression."); }
     }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleDeleteGroupReport = async (id) => {
     if (!window.confirm("Supprimer ce rapport définitivement ?")) return;
-    if (!estEnLigne) { afficherAlerte("⚠️ Impossible de supprimer hors-ligne."); return; }
+    if (!estEnLigne) { afficherAlerte("mpossible de supprimer hors-ligne."); return; }
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       await supabase.from("group_reports").delete().eq("id", id);
       setRapportsGroupes((p) => p.filter(r => r.id !== id));
-      afficherAlerte("🗑️ Rapport supprimé.");
-    } catch (err) { afficherAlerte("❌ Erreur de suppression."); }
+      afficherAlerte("Rapport supprimé.");
+    } catch (err) { afficherAlerte(" Erreur de suppression."); }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleDeleteArchive = async (id) => {
-    if (!window.confirm("⚠️ Supprimer cette archive définitivement ? Cette action est irréversible.")) return;
-    if (!estEnLigne) { afficherAlerte("⚠️ Impossible de supprimer hors-ligne."); return; }
+    if (!window.confirm(" Supprimer cette archive définitivement ? Cette action est irréversible.")) return;
+    if (!estEnLigne) { afficherAlerte("Impossible de supprimer hors-ligne."); return; }
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       await supabase.from("archives").delete().eq("id", id);
       setArchives((p) => p.filter(a => a.id !== id));
-      afficherAlerte("🗑️ Archive supprimée.");
-    } catch (err) { afficherAlerte("❌ Erreur de suppression."); }
+      afficherAlerte("Archive supprimée.");
+    } catch (err) { afficherAlerte("Erreur de suppression."); }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererModificationOffrande = async (id, newType) => {
-    if (!estEnLigne) { afficherAlerte("⚠️ Impossible de modifier hors-ligne."); return; }
+    if (!estEnLigne) { afficherAlerte(" Impossible de modifier hors-ligne."); return; }
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       await supabase.from("offerings").update({ type: newType }).eq("id", id);
       setOffrandes((p) => p.map(o => o.id === id ? { ...o, type: newType } : o));
-      afficherAlerte("✅ Offrande modifiée.");
-    } catch (err) { afficherAlerte("❌ Erreur de modification."); }
+      afficherAlerte("Offrande modifiée.");
+    } catch (err) { afficherAlerte("Erreur de modification."); }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleAddCategory = async (name) => {
     if (!name || !estEnLigne) return;
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       const payload = { qg: utilisateur.qg, name };
-      const { data } = await supabase.from("active_categories").insert([payload]).select();
-      if (data) setCategoriesActives(p => [...p, data[0]]);
-      afficherAlerte("✅ Catégorie ajoutée");
-    } catch (e) { afficherAlerte("❌ Erreur d'ajout"); }
+      const { data, error } = await supabase.from("group_reports").insert([payload]).select();
+      if (error) {
+        afficherAlerte(" Erreur Supabase : " + error.message);
+      } else if (data) {
+        setRapportsGroupes(p => [data[0], ...p]);
+        afficherAlerte("Rapport synchronisé !");
+      }
+    } catch (err) {
+      afficherAlerte("Erreur réseau lors de la soumission du rapport.");
+    }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleDeleteCategory = async (id) => {
     if (!estEnLigne) return;
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       await supabase.from("active_categories").delete().eq("id", id);
       setCategoriesActives(p => p.filter(c => c.id !== id));
-      afficherAlerte("🗑️ Catégorie supprimée");
-    } catch (e) { afficherAlerte("❌ Erreur de suppression"); }
+      afficherAlerte(" Catégorie supprimée");
+    } catch (e) { afficherAlerte("Erreur de suppression"); }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleAddEvang = async (newEv) => {
     const payload = { ...newEv, qg: utilisateur.qg };
     const localItem = { id: "temp-" + Date.now(), ...payload }; setEvangelisations((p) => [localItem, ...p]);
     if (!estEnLigne) {
-      const queue = safeJSONParse("gms_offline_queue", []); queue.push({ action: "evangelisations", data: payload }); localStorage.setItem("gms_offline_queue", JSON.stringify(queue)); afficherAlerte("📥 Fiche conservée localement"); return;
+      const queue = safeJSONParse("gms_offline_queue", []); queue.push({ action: "evangelisations", data: payload }); localStorage.setItem("gms_offline_queue", JSON.stringify(queue)); afficherAlerte(" Fiche conservée localement"); return;
     }
     setAjoutEnCours(true);
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try { 
-      const { data } = await supabase.from("evang").insert([payload]).select(); 
-      if (data) {
+      const { data, error } = await supabase.from("evang").insert([payload]).select(); 
+      if (error) {
+        afficherAlerte("Erreur Supabase: " + error.message);
+        setEvangelisations((p) => p.filter(i => i.id !== localItem.id));
+      } else if (data) {
         setEvangelisations((p) => {
           if (p.some(i => i.id === data[0].id && i.id !== localItem.id)) return p.filter(i => i.id !== localItem.id);
           return p.map((i) => (i.id === localItem.id ? data[0] : i));
         });
-        afficherAlerte("✅ Fiche ajoutée !"); 
+        afficherAlerte(" Fiche ajoutée !"); 
       }
     } catch (err) { } finally { setAjoutEnCours(false); }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererAjoutMembre = async (newMem) => {
     const payload = { ...newMem, qg: utilisateur.qg };
     const localItem = { id: "temp-" + Date.now(), ...payload }; setMembres((p) => [localItem, ...p]);
@@ -501,18 +558,21 @@ export default function App() {
     setAjoutEnCours(true);
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try { 
-      const { data } = await supabase.from("members").insert([payload]).select(); 
-      if (data) {
+      const { data, error } = await supabase.from("members").insert([payload]).select(); 
+      if (error) {
+        afficherAlerte("Erreur Supabase: " + error.message);
+        setMembres((p) => p.filter(i => i.id !== localItem.id));
+      } else if (data) {
         setMembres((p) => {
           if (p.some(i => i.id === data[0].id && i.id !== localItem.id)) return p.filter(i => i.id !== localItem.id);
           return p.map((i) => (i.id === localItem.id ? data[0] : i));
         });
-        afficherAlerte("✅ Inscrit !"); 
+        afficherAlerte(" Inscrit !"); 
       }
     } catch (err) { } finally { setAjoutEnCours(false); }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererAjoutNotification = async (n) => {
     const payload = {
       message: n.message,
@@ -525,26 +585,26 @@ export default function App() {
     if (estEnLigne) {
       const { error } = await supabase.from("notifs").insert([payload]);
       if (error) {
-        afficherAlerte(`❌ Échec d'envoi Cloud : ${error.message}`);
+        afficherAlerte(` Échec d'envoi Cloud : ${error.message}`);
       } else {
-        afficherAlerte("📢 Message diffusé à votre QG !");
+        afficherAlerte(" Message diffusé à votre QG !");
       }
     } else {
       setNotifications((p) => [{ ...payload, id: Date.now() }, ...p]);
-      afficherAlerte("📢 Message enregistré localement (en attente de réseau).");
+      afficherAlerte(" Message enregistré localement (en attente de réseau).");
     }
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererSuppressionNotification = async (id) => {
     if (estEnLigne) {
       await supabase.from('notifs').update({ admin_archived: true }).eq('id', id);
     }
     setNotifications(p => p.map(n => n.id === id ? { ...n, admin_archived: true } : n));
-    afficherAlerte("🗑️ Message supprimé de votre historique.");
+    afficherAlerte(" Message supprimé de votre historique.");
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererMiseAJourDateNotification = async (id) => {
     const current = notifications.find(n => n.id === id);
     if (!current) return;
@@ -563,9 +623,9 @@ export default function App() {
     const { data, error } = await supabase.from('notifs').insert([payload]).select();
     
     if (!error && data) {
-      afficherAlerte("✅ Message renvoyé avec succès !");
+      afficherAlerte(" Message renvoyé avec succès !");
     } else {
-      afficherAlerte("❌ Erreur lors du renvoi.");
+      afficherAlerte(" Erreur lors du renvoi.");
     }
   };
 
@@ -594,40 +654,44 @@ export default function App() {
     if (utilisateur) localStorage.setItem(`gms_deleted_notifs_${utilisateur.id}`, JSON.stringify(updated));
   };
 
-  // 🟢 CORRECTION DECONNEXION : Purge totale
+  //  CORRECTION DECONNEXION : Purge intelligente
   const handleLogout = async () => {
+    const queue = safeJSONParse("gms_offline_queue", []);
+    if (queue.length > 0) {
+      if (!window.confirm(" ATTENTION : Vous avez des saisies hors-ligne non synchronisées. Si vous vous déconnectez, elles seront PERDUES. Voulez-vous vraiment continuer ?")) {
+        return;
+      }
+    }
+
     if (utilisateur && Capacitor.isNativePlatform()) {
       await supabase.from('profiles').update({ push_token: null }).eq('id', utilisateur.id);
     }
     await supabase.auth.signOut();
     setUtilisateur(null);
-    setOffrandes([]);
-    setEvangelisations([]);
-    setMembres([]);
-    setNotifications([]);
-    setIdsNotifsLues([]);
-    setIdsNotifsSupprimees([]);
     
     localStorage.removeItem("gms_cached_user");
-    localStorage.removeItem("cache_offerings");
-    localStorage.removeItem("cache_evang");
-    localStorage.removeItem("cache_members");
     localStorage.removeItem("gms_offline_queue");
+    // EXPERT FIX: On ne supprime plus les caches de données (cache_offerings, etc.)
+    // pour garantir que l'application ne s'affiche pas vide lors de la prochaine ouverture hors-ligne.
 
     window.location.reload(); 
   };
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleResetData = async () => {
-    const confirm = window.confirm(`⚠️ Êtes-vous sûr de vouloir supprimer TOUTES les données du QG ${utilisateur.qg} ? Action irréversible.`);
+    const confirm = window.confirm(` Êtes-vous sûr de vouloir supprimer TOUTES les données du QG ${utilisateur.qg} ? Action irréversible.`);
     if (!confirm) return;
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       if (estEnLigne) {
-        await supabase.from('offerings').delete().eq('qg', utilisateur.qg);
-        await supabase.from('evang').delete().eq('qg', utilisateur.qg);
-        await supabase.from('members').delete().eq('qg', utilisateur.qg);
-        await supabase.from('notifs').delete().eq('qg', utilisateur.qg);
+        const { error: e1 } = await supabase.from('offerings').delete().eq('qg', utilisateur.qg);
+        if (e1) { afficherAlerte("Erreur Supabase Offrandes : " + e1.message); return; }
+        const { error: e2 } = await supabase.from('evang').delete().eq('qg', utilisateur.qg);
+        if (e2) { afficherAlerte("Erreur Supabase Evangélisations : " + e2.message); return; }
+        const { error: e3 } = await supabase.from('members').delete().eq('qg', utilisateur.qg);
+        if (e3) { afficherAlerte("Erreur Supabase Membres : " + e3.message); return; }
+        const { error: e4 } = await supabase.from('notifs').delete().eq('qg', utilisateur.qg);
+        if (e4) { afficherAlerte("Erreur Supabase Notifs : " + e4.message); return; }
       }
       setOffrandes([]); setEvangelisations([]); setMembres([]); setNotifications([]);
       setIdsNotifsLues([]); setIdsNotifsSupprimees([]);
@@ -639,9 +703,9 @@ export default function App() {
         localStorage.removeItem(`gms_deleted_notifs_${utilisateur.id}`);
       }
       localStorage.removeItem("gms_offline_queue");
-      afficherAlerte(`🗑️ Base de données du QG ${utilisateur.qg} réinitialisée avec succès.`);
+      afficherAlerte(` Base de données du QG ${utilisateur.qg} réinitialisée avec succès.`);
     } catch (e) {
-      afficherAlerte("❌ Erreur lors de la suppression des données.");
+      afficherAlerte(" Erreur lors de la suppression des données.");
     }
   };
 
@@ -667,7 +731,7 @@ export default function App() {
   }} onToast={afficherAlerte} />;
 
   const render = () => {
-    if (chargementEnCours) return <div style={{ height: "60vh", display: "flex", alignItems: "center", justifyContent: "center", color: C.navy, fontSize: 16 }}>🔄 Synchronisation Cloud...</div>;
+    if (chargementEnCours) return <div style={{ height: "60vh", display: "flex", alignItems: "center", justifyContent: "center", color: C.navy, fontSize: 16 }}> Synchronisation Cloud...</div>;
     const r = utilisateur.role;
     const offrandesAdmin = offrandes.filter(o => !o.admin_archived);
     const evangelisationsAdmin = evangelisations.filter(e => !e.admin_archived);
@@ -704,7 +768,7 @@ export default function App() {
       if (vueActive === "dashboard") return <FinancierDashboard offrandes={offrandesAdmin} onResetMonth={handleResetMonthFinances} />;
       if (vueActive === "daily") return <FinancierRecap offrandes={offrandesAdmin} period="daily" onDelete={gererSuppressionOffrande} onEdit={gererModificationOffrande} />;
       if (vueActive === "weekly") return <FinancierRecap offrandes={offrandesAdmin} period="weekly" onDelete={gererSuppressionOffrande} onEdit={gererModificationOffrande} />;
-      if (vueActive === "sunday") return <SundayManagement offrandes={offrandesAdmin} onAdd={gererAjoutOffrande} ajoutEnCours={ajoutEnCours} categoriesActives={categoriesActives} onAddCat={handleAddCategory} onDelCat={handleDeleteCategory} />;
+      if (vueActive === "sunday") return <SundayManagement utilisateur={utilisateur} offrandes={offrandesAdmin} onAdd={gererAjoutOffrande} ajoutEnCours={ajoutEnCours} categoriesActives={categoriesActives} onAddCat={handleAddCategory} onDelCat={handleDeleteCategory} />;
       if (vueActive === "messages") return <SundaySendMessage onNotif={gererAjoutNotification} notifications={notifications} utilisateur={utilisateur} onDeleteNotif={gererSuppressionNotification} onUpdateNotifDate={gererMiseAJourDateNotification} />;
       if (vueActive === "report") return <ReportView offrandes={offrandesAdmin} evangelisations={evangelisationsAdmin} membres={membres} utilisateur={utilisateur} type="financier" />;
       if (vueActive === "archives") return <ArchivesView archives={archives} utilisateur={utilisateur} onArchive={gererArchivageFinances} offrandes={offrandes} onDeleteArchive={handleDeleteArchive} />;
@@ -725,6 +789,8 @@ export default function App() {
       if (vueActive === "finances") return <FinancierDashboard offrandes={offrandesAdmin} />;
       if (vueActive === "secretariat") return <SecretariatDashboard evangelisations={evangelisationsAdmin} membres={membres} />;
       if (vueActive === "users") return <SuperAdminUsersView membres={membres} />;
+      if (vueActive === "system_users") return <SystemAdminView utilisateur={utilisateur} onToast={afficherAlerte} mode="users" />;
+      if (vueActive === "system_codes") return <SystemAdminView utilisateur={utilisateur} onToast={afficherAlerte} mode="codes" />;
       if (vueActive === "archives") return <ArchivesView archives={archives} utilisateur={utilisateur} onArchive={gererArchivageFinances} onArchiveSecretariat={gererArchivageSecretariat} offrandes={offrandes} evangelisations={evangelisations} rapportsGroupes={rapportsGroupes} membres={membres} onDeleteArchive={handleDeleteArchive} />;
     }
 
@@ -739,11 +805,11 @@ export default function App() {
     return true;
   }).length;
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEndEvent} style={{ display: "flex", height: "100vh", width: "100vw", overflow: "hidden", background: C.bg, fontFamily: "system-ui, sans-serif" }}>
       {estSurMobile && menuLateralOuvert && <div onClick={() => setMenuLateralOuvert(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", zIndex: 998 }} />}
-      <Sidebar utilisateur={utilisateur} vueActive={vueActive} setVueActive={setVueActive} notifCount={unreadCount} onLogout={handleLogout} estEnLigne={estEnLigne} estSurMobile={estSurMobile} isOpen={menuLateralOuvert} setIsOpen={setMenuLateralOuvert} rapportsGroupes={rapportsGroupes} evangelisations={evangelisations} seenEvangCount={lastSeenEvangCount} onViewEvang={() => { const n = evangelisations.length; setLastSeenEvangCount(n); localStorage.setItem('gms_seen_evang', String(n)); }} />
+      <Sidebar utilisateur={utilisateur} vueActive={vueActive} setVueActive={setVueActive} notifCount={unreadCount} onLogout={handleLogout} estEnLigne={estEnLigne} estSurMobile={estSurMobile} isOpen={menuLateralOuvert} setIsOpen={setMenuLateralOuvert} rapportsGroupes={rapportsGroupes} evangelisations={evangelisations} seenEvangCount={lastSeenEvangCount} onViewEvang={() => { const n = evangelisations.length; setLastSeenEvangCount(n); localStorage.setItem('gms_seen_evang', String(n)); }} seenGroupReportsCount={lastSeenGroupReportsCount} onViewGroupReports={() => { const n = rapportsGroupes.length; setLastSeenGroupReportsCount(n); localStorage.setItem('gms_seen_gr', String(n)); }} />
       <main style={{ flex: 1, display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden", position: "relative" }}>
         {estSurMobile && (
           <div className="no-print" style={{ background: C.white, padding: "16px 20px", display: "flex", alignItems: "center", borderBottom: `1px solid ${C.border}`, zIndex: 10 }}>

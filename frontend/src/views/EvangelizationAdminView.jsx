@@ -24,12 +24,12 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const EvangelizationAdminView = ({ evangelisations }) => {
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Registre Global des Évangélisations" sub="Vision en temps réel des âmes gagnées" />
       <Card>
-        <Tbl headers={["Évangéliste", "Nom & Prénom", "Téléphone", "Nationalité", "Résidence", "Lieu", "Date"]} rows={evangelisations.map((e) => [e.userName, `${e.nom} ${e.prenom}`, e.tel || "—", e.nationalite || "—", e.lieuResidence || "—", e.lieuEvang || "—", e.date])} />
+        <Tbl headers={["Évangéliste", "Nom & Prénom", "Téléphone", "Nationalité", "Résidence", "Lieu", "Confessé ?", "Date"]} rows={evangelisations.map((e) => [e.userName, `${e.nom} ${e.prenom}`, e.tel || "", e.nationalite || "", e.lieuResidence || "", e.lieuEvang || "", e.a_confesse || "", e.date])} />
       </Card>
     </div>
   );

@@ -24,7 +24,7 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const SendReminder = ({ onNotif, notifications, utilisateur, onDeleteNotif, onUpdateNotifDate }) => {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [msg, setMsg] = useState("");
   const submit = () => {
     if (!msg.trim()) return;
@@ -32,7 +32,7 @@ export const SendReminder = ({ onNotif, notifications, utilisateur, onDeleteNoti
     setMsg("");
   };
   const sentMessages = notifications.filter(n => n.auteur === "Secrétariat" && !n.admin_archived);
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Envoyer un Rappel aux Fidèles" sub="Ce rappel sera visible uniquement par les fidèles et bergers" />

@@ -29,7 +29,7 @@ export const SuperAdminUsersView = ({ membres }) => (
     <Card>
       <Tbl 
         headers={["Nom", "Prénom", "Téléphone", "Responsabilité", "Profession", "Date Naissance", "Résidence"]} 
-        rows={membres.map((m) => [m.nom, m.prenom, m.tel || "—", m.responsabilite || "—", m.profession || "—", m.dateNaissance || "—", m.lieuResidence || "—"])} 
+        rows={membres.map((m) => [m.nom, m.prenom, m.tel || "", m.responsabilite || "", m.profession || "", m.dateNaissance || "", m.lieuResidence || ""])} 
       />
     </Card>
   </div>

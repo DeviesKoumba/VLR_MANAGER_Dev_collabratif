@@ -20,21 +20,13 @@ import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TY
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
 import html2pdf from 'html2pdf.js';
 
-  // ============================================================================
-  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
-  // ============================================================================
-export const ROLE_CODES = {
-  berger: "BERGER-2026",
-  admin_financier: "FINANCE-2026",
-  admin_secretariat: "SECRETAIRE-2026",
-  super_admin: "SUPER_ADMIN-2026"
-};
+// Codes secrets d'accès gérés dynamiquement via la base de données Supabase
 
   // ============================================================================
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const Login = ({ onAuthSuccess, onToast }) => {
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,7 +41,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
   const [showPwd, setShowPwd] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
 
-  // ⚡ Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
+  //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!navigator.onLine) {
@@ -62,10 +54,18 @@ export const Login = ({ onAuthSuccess, onToast }) => {
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       if (isSignUp) {
-        if (role !== "utilisateur" && secretCode !== ROLE_CODES[role]) {
-          setErrorDetails(`Code secret invalide pour le rôle: ${roleName(role)}.`);
-          setLoading(false);
-          return;
+        if (role !== "utilisateur") {
+          const { data: codeData, error: codeError } = await supabase
+            .from("access_codes")
+            .select("code")
+            .eq("role", role)
+            .single();
+
+          if (codeError || !codeData || secretCode !== codeData.code) {
+            setErrorDetails(`Code secret invalide pour le rôle: ${roleName(role)}.`);
+            setLoading(false);
+            return;
+          }
         }
 
         const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -74,13 +74,36 @@ export const Login = ({ onAuthSuccess, onToast }) => {
 
         if (authError) { setErrorDetails(authError.message); setLoading(false); return; }
         if (authData?.user) {
-          onToast("✨ Compte créé avec succès !");
-          if (authData.session) {
-            const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.user.id).single();
+          onToast(" Compte créé avec succès !");
+
+          // Récupère la session active : soit celle du signUp, soit on tente une connexion directe
+          let activeSession = authData.session;
+          if (!activeSession) {
+            // Supabase Cloud peut exiger une confirmation email  on tente quand même une connexion
+            const { data: loginData } = await supabase.auth.signInWithPassword({ email, password });
+            activeSession = loginData?.session || null;
+          }
+
+          if (activeSession) {
+            // Le trigger SQL peut prendre un court instant  on réessaie jusqu'à 5 fois
+            let profile = null;
+            let profileError = null;
+            for (let attempt = 0; attempt < 5; attempt++) {
+              await new Promise(r => setTimeout(r, 600));
+              const { data, error } = await supabase.from("profiles").select("*").eq("id", authData.user.id).single();
+              if (data) { profile = data; break; }
+              if (error) { profileError = error.message; }
+            }
+
             if (profile) {
+              if (profile.is_active === false) {
+                setErrorDetails("Votre compte a été désactivé par un administrateur.");
+                setLoading(false);
+                return;
+              }
               localStorage.setItem(`gms_new_signup_${profile.id}`, 'true');
               const welcomePayload = {
-                  message: "👋 BIENVENUE SUR LA PLATEFORME VLR MANAGER !",
+                  message: " BIENVENUE SUR LA PLATEFORME VLR MANAGER !",
                   date: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
                   auteur: "Système",
                   qg: profile.qg,
@@ -89,8 +112,16 @@ export const Login = ({ onAuthSuccess, onToast }) => {
               };
               const { data: welcomeData } = await supabase.from("notifs").insert([welcomePayload]).select().single();
               onAuthSuccess(profile, welcomeData || welcomePayload);
+            } else {
+              // Profil introuvable même après retries  informer l'utilisateur avec l'erreur exacte
+              setErrorDetails(`Profil non chargé. Détail de l'erreur : ${profileError || 'Inconnue'}. Avez-vous exécuté le script SQL dans Supabase ?`);
+              setIsSignUp(false);
             }
-          } else { setIsSignUp(false); }
+          } else {
+            // Pas de session possible  rediriger vers la connexion
+            setErrorDetails("Compte créé ! Vérifiez votre email si demandé, puis connectez-vous.");
+            setIsSignUp(false);
+          }
         }
       } else {
         const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ email, password });
@@ -98,8 +129,13 @@ export const Login = ({ onAuthSuccess, onToast }) => {
         if (authData?.user) {
           const { data: profile } = await supabase.from("profiles").select("*").eq("id", authData.user.id).single();
           if (profile) {
+            if (profile.is_active === false) {
+              setErrorDetails("Votre compte a été désactivé par l'administrateur système.");
+              setLoading(false);
+              return;
+            }
             onAuthSuccess(profile);
-            onToast(`👋 Bienvenue, ${profile.nom} !`);
+            onToast(` Bienvenue, ${profile.nom} !`);
           }
         }
       }
@@ -114,7 +150,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
     }
   };
 
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div style={{ minHeight: "100vh", background: `linear-gradient(135deg, ${C.navyDark} 0%, ${C.navy} 50%, ${C.navyLight} 100%)`, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
       <div style={{ width: "100%", maxWidth: 480 }}>
@@ -124,7 +160,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
         </div>
         <div style={{ background: C.white, borderRadius: 16, padding: 32, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
           <h3 style={{ color: C.text, margin: "0 0 6px 0", fontSize: 18, fontWeight: 600 }}>{isSignUp ? "Créer un compte" : "Connexion"}</h3>
-          {errorDetails && <div style={{ background: C.dangerBg, color: C.danger, padding: "12px 16px", borderRadius: 8, fontSize: 13, fontWeight: 500, marginBottom: 20, border: `1px solid ${C.danger}30` }}><strong>⚠️ Erreur :</strong> {errorDetails}</div>}
+          {errorDetails && <div style={{ background: C.dangerBg, color: C.danger, padding: "12px 16px", borderRadius: 8, fontSize: 13, fontWeight: 500, marginBottom: 20, border: `1px solid ${C.danger}30` }}><strong> Erreur :</strong> {errorDetails}</div>}
           <form onSubmit={handleSubmit}>
             {isSignUp && (
               <>
@@ -159,7 +195,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
               value={password}
               onChange={setPassword}
               required
-              placeholder="••••••••"
+              placeholder=""
               suffix={
                 <button type="button" onClick={() => setShowPwd(!showPwd)} style={{ background: "none", border: "none", color: C.textMid, cursor: "pointer", padding: 0 }}>
                   <Icon name={showPwd ? "eyeOff" : "eye"} size={18} />
@@ -179,4 +215,4 @@ export const Login = ({ onAuthSuccess, onToast }) => {
   );
 };
 
-// ═══════════════════════════════ VIEWS SUB-COMPONENTS ═══════════════════════════════
+//  VIEWS SUB-COMPONENTS 

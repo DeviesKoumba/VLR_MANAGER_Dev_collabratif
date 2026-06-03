@@ -26,7 +26,7 @@ import html2pdf from 'html2pdf.js';
 export const FinancierRecap = ({ offrandes, period = "daily", onDelete, onEdit }) => {
   const today = new Date().toISOString().split("T")[0];
   const data = period === "daily" ? offrandes.filter((o) => o.date === today) : offrandes;
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title={`Récapitulatif ${period === "daily" ? "Journalier" : "Global"}`} sub="Gérez et supprimez les offrandes saisies" />

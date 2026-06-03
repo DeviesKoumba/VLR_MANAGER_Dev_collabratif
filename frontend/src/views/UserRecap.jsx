@@ -26,11 +26,11 @@ import html2pdf from 'html2pdf.js';
 export const UserRecap = ({ utilisateur, offrandes, onResetWeek }) => {
   const activeOfferings = offrandes.filter((o) => o.userId === utilisateur.id && !o.user_archived);
   const allWeeks = [...new Set(activeOfferings.map((o) => o.semaine))];
-  // 📦 État local (State) : Variables réactives de l'interface
+  //  État local (State) : Variables réactives de l'interface
   const [sel, setSel] = useState(WK);
   const mine = activeOfferings.filter((o) => o.semaine === sel);
   const total = mine.reduce((s, o) => s + (o.montant || 0), 0);
-  // 🎨 Rendu Visuel (JSX) : Construit l'interface utilisateur
+  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
       <SH title="Mon Récapitulatif" />
@@ -46,7 +46,7 @@ export const UserRecap = ({ utilisateur, offrandes, onResetWeek }) => {
             onClick={() => onResetWeek(sel)}
             style={{ padding: "10px 20px", borderRadius: 8, border: "none", background: "#DC2626", color: "#fff", cursor: "pointer", fontSize: 13, fontWeight: 600 }}
           >
-            🗑️ Réinitialiser ma semaine
+             Réinitialiser ma semaine
           </button>
         )}
       </div>
