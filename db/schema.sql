@@ -166,6 +166,7 @@ CREATE TABLE public.evang (
   "nationalite"      TEXT,
   "lieuResidence"    TEXT,
   "lieuEvang"        TEXT,
+  "a_confesse"       BOOLEAN DEFAULT FALSE,
   user_archived      BOOLEAN DEFAULT FALSE,
   admin_archived     BOOLEAN DEFAULT FALSE,
   created_at         TIMESTAMPTZ DEFAULT NOW()
@@ -371,9 +372,11 @@ CREATE TABLE public.group_reports (
   "userName"     TEXT,
   "groupeName"   TEXT,
   "date"         TEXT,
+  "jour"         TEXT,
   "sujet"        TEXT,
   "presences"    INTEGER,
   "offrandes"    NUMERIC(12, 2),
+  "nouvelles_personnes_details" JSONB,
   admin_archived BOOLEAN DEFAULT FALSE,
   created_at     TIMESTAMPTZ DEFAULT NOW()
 );
