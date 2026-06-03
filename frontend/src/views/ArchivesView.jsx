@@ -36,7 +36,11 @@ export const ArchivesView = ({ archives, utilisateur, onArchive, onArchiveSecret
 
   const toggleExpand = (key) => setElementsDeplies(p => ({ ...p, [key]: !p[key] }));
 
-  const mesArchives = archives.filter(a => utilisateur.role === "super_admin" || a.qg === utilisateur.qg);
+  const mesArchives = archives.filter(a => {
+    if (a.qg !== utilisateur.qg) return false;
+    const creatorRole = a.data?.role || (a.type === "finances" ? "admin_financier" : "admin_secretariat");
+    return creatorRole === utilisateur.role;
+  });
   const peutVoirFinances = utilisateur.role !== "admin_secretariat";
   const peutVoirSecretariat = utilisateur.role !== "admin_financier";
 

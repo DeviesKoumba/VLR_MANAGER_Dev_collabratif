@@ -291,9 +291,13 @@ export default function App() {
   //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererArchivageFinances = async (type, customName) => {
     if (!estEnLigne) { afficherAlerte(" Connexion requise."); return; }
-      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
+    const confirmMsg = `Êtes-vous sûr de vouloir archiver et réinitialiser la vue pour cette période : ${type} ?`;
+    if (!window.confirm(confirmMsg)) return;
+
     try {
-      const rawData = offrandes.filter(o => o.qg === utilisateur.qg && !o.admin_archived);
+      const rawData = offrandes.filter(o => o.qg === utilisateur.qg && !o.admin_archived &&
+        (utilisateur.role === "admin_financier" ? !o.financier_archived : (utilisateur.role === "super_admin" ? !o.super_admin_archived : true))
+      );
       if (rawData.length === 0) { afficherAlerte("Aucune donnée à archiver."); return; }
 
       const periode = customName || (type === "semaine"
@@ -337,6 +341,7 @@ export default function App() {
 
       const reportData = type === "semaine" ? buildWeekReport(rawData) : buildMonthReport(rawData);
       reportData.typeArchive = type;
+      reportData.role = utilisateur.role;
       const payload = { qg: utilisateur.qg, type: "finances", periode, data: reportData };
       const { error } = await supabase.from("archives").insert([payload]);
       if (error) {
@@ -345,8 +350,16 @@ export default function App() {
       }
 
       if (type === "mois") {
-        await supabase.from("offerings").update({ admin_archived: true }).eq("qg", utilisateur.qg);
-        setOffrandes((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, admin_archived: true } : o));
+        if (utilisateur.role === "admin_financier") {
+          await supabase.from("offerings").update({ financier_archived: true }).eq("qg", utilisateur.qg);
+          setOffrandes((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, financier_archived: true } : o));
+        } else if (utilisateur.role === "super_admin") {
+          await supabase.from("offerings").update({ super_admin_archived: true }).eq("qg", utilisateur.qg);
+          setOffrandes((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, super_admin_archived: true } : o));
+        } else {
+          await supabase.from("offerings").update({ admin_archived: true }).eq("qg", utilisateur.qg);
+          setOffrandes((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, admin_archived: true } : o));
+        }
       } else {
         // Le tableau ne doit pas se vider quand on cre une archive de semaine (demande utilisateur)
       }
@@ -381,36 +394,70 @@ export default function App() {
   //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const gererArchivageSecretariat = async (type, customName) => {
     if (!estEnLigne) { afficherAlerte(" Connexion requise."); return; }
-      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
+    const confirmMsg = `Êtes-vous sûr de vouloir archiver et réinitialiser la vue pour cette période : ${type} ?`;
+    if (!window.confirm(confirmMsg)) return;
+
     try {
-      const monthEvang = evangelisations.filter(o => o.qg === utilisateur.qg && !o.admin_archived);
+      const monthEvang = evangelisations.filter(o => o.qg === utilisateur.qg && !o.admin_archived &&
+        (utilisateur.role === "admin_secretariat" ? !o.secretariat_archived : (utilisateur.role === "super_admin" ? !o.super_admin_archived : true))
+      );
       const monthMembers = membres.filter(o => o.qg === utilisateur.qg);
-      const monthGroupReports = rapportsGroupes.filter(o => o.qg === utilisateur.qg && !o.admin_archived);
+      const monthGroupReports = rapportsGroupes.filter(o => o.qg === utilisateur.qg && !o.admin_archived &&
+        (utilisateur.role === "admin_secretariat" ? !o.secretariat_archived : (utilisateur.role === "super_admin" ? !o.super_admin_archived : true))
+      );
       const { data: cultData } = await supabase.from("cult_reports").select("*").eq("qg", utilisateur.qg);
-      const monthCultReports = (cultData || []).filter(r => !r.admin_archived && (type === "mois" || !r.semaine || r.semaine === WK));
+      const monthCultReports = (cultData || []).filter(r => !r.admin_archived && (type === "mois" || !r.semaine || r.semaine === WK) &&
+        (utilisateur.role === "admin_secretariat" ? !r.secretariat_archived : (utilisateur.role === "super_admin" ? !r.super_admin_archived : true))
+      );
       if (monthEvang.length === 0 && monthGroupReports.length === 0 && monthCultReports.length === 0) {
         afficherAlerte("Aucune donnée à archiver."); return;
       }
       const periode = customName || (type === "semaine"
         ? `Semaine ${WK} - ${new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`
         : new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }));
-      const payload = { qg: utilisateur.qg, type: "evangelisations", periode, data: { typeArchive: type, evangelisations: monthEvang, membres: monthMembers, rapportsGroupes: monthGroupReports, cultReports: monthCultReports } };
+      const payload = { qg: utilisateur.qg, type: "evangelisations", periode, data: { typeArchive: type, role: utilisateur.role, evangelisations: monthEvang, membres: monthMembers, rapportsGroupes: monthGroupReports, cultReports: monthCultReports } };
       const { error } = await supabase.from("archives").insert([payload]);
       if (error) {
         afficherAlerte("Erreur DB Archives: " + error.message);
         return;
       }
       if (type === "mois") {
-        await supabase.from("evang").update({ admin_archived: true }).eq("qg", utilisateur.qg);
-        await supabase.from("group_reports").update({ admin_archived: true }).eq("qg", utilisateur.qg);
-        await supabase.from("cult_reports").update({ admin_archived: true }).eq("qg", utilisateur.qg);
-        setEvangelisations((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, admin_archived: true } : o));
-        setRapportsGroupes((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, admin_archived: true } : o));
+        if (utilisateur.role === "admin_secretariat") {
+          await supabase.from("evang").update({ secretariat_archived: true }).eq("qg", utilisateur.qg);
+          await supabase.from("group_reports").update({ secretariat_archived: true }).eq("qg", utilisateur.qg);
+          await supabase.from("cult_reports").update({ secretariat_archived: true }).eq("qg", utilisateur.qg);
+          setEvangelisations((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, secretariat_archived: true } : o));
+          setRapportsGroupes((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, secretariat_archived: true } : o));
+        } else if (utilisateur.role === "super_admin") {
+          await supabase.from("evang").update({ super_admin_archived: true }).eq("qg", utilisateur.qg);
+          await supabase.from("group_reports").update({ super_admin_archived: true }).eq("qg", utilisateur.qg);
+          await supabase.from("cult_reports").update({ super_admin_archived: true }).eq("qg", utilisateur.qg);
+          setEvangelisations((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, super_admin_archived: true } : o));
+          setRapportsGroupes((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, super_admin_archived: true } : o));
+        } else {
+          await supabase.from("evang").update({ admin_archived: true }).eq("qg", utilisateur.qg);
+          await supabase.from("group_reports").update({ admin_archived: true }).eq("qg", utilisateur.qg);
+          await supabase.from("cult_reports").update({ admin_archived: true }).eq("qg", utilisateur.qg);
+          setEvangelisations((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, admin_archived: true } : o));
+          setRapportsGroupes((p) => p.map(o => o.qg === utilisateur.qg ? { ...o, admin_archived: true } : o));
+        }
       } else {
-        await supabase.from("evang").update({ admin_archived: true }).eq("qg", utilisateur.qg).eq("semaine", WK);
-        await supabase.from("group_reports").update({ admin_archived: true }).eq("qg", utilisateur.qg).eq("semaine", WK);
-        setEvangelisations((p) => p.map(o => (o.qg === utilisateur.qg && o.semaine === WK) ? { ...o, admin_archived: true } : o));
-        setRapportsGroupes((p) => p.map(o => (o.qg === utilisateur.qg && o.semaine === WK) ? { ...o, admin_archived: true } : o));
+        if (utilisateur.role === "admin_secretariat") {
+          await supabase.from("evang").update({ secretariat_archived: true }).eq("qg", utilisateur.qg).eq("semaine", WK);
+          await supabase.from("group_reports").update({ secretariat_archived: true }).eq("qg", utilisateur.qg).eq("semaine", WK);
+          setEvangelisations((p) => p.map(o => (o.qg === utilisateur.qg && o.semaine === WK) ? { ...o, secretariat_archived: true } : o));
+          setRapportsGroupes((p) => p.map(o => (o.qg === utilisateur.qg && o.semaine === WK) ? { ...o, secretariat_archived: true } : o));
+        } else if (utilisateur.role === "super_admin") {
+          await supabase.from("evang").update({ super_admin_archived: true }).eq("qg", utilisateur.qg).eq("semaine", WK);
+          await supabase.from("group_reports").update({ super_admin_archived: true }).eq("qg", utilisateur.qg).eq("semaine", WK);
+          setEvangelisations((p) => p.map(o => (o.qg === utilisateur.qg && o.semaine === WK) ? { ...o, super_admin_archived: true } : o));
+          setRapportsGroupes((p) => p.map(o => (o.qg === utilisateur.qg && o.semaine === WK) ? { ...o, super_admin_archived: true } : o));
+        } else {
+          await supabase.from("evang").update({ admin_archived: true }).eq("qg", utilisateur.qg).eq("semaine", WK);
+          await supabase.from("group_reports").update({ admin_archived: true }).eq("qg", utilisateur.qg).eq("semaine", WK);
+          setEvangelisations((p) => p.map(o => (o.qg === utilisateur.qg && o.semaine === WK) ? { ...o, admin_archived: true } : o));
+          setRapportsGroupes((p) => p.map(o => (o.qg === utilisateur.qg && o.semaine === WK) ? { ...o, admin_archived: true } : o));
+        }
       }
       const { data: archData } = await supabase.from('archives').select('*');
       if (archData) setArchives(archData);
@@ -500,18 +547,40 @@ export default function App() {
   //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleAddCategory = async (name) => {
     if (!name || !estEnLigne) return;
-      // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
+    
+    const exists = categoriesActives.some(c => c.name.toLowerCase() === name.toLowerCase());
+    if (exists) {
+      afficherAlerte("Cette catégorie existe déjà.");
+      return;
+    }
+    
     try {
       const payload = { qg: utilisateur.qg, name };
-      const { data, error } = await supabase.from("group_reports").insert([payload]).select();
+      const { data, error } = await supabase.from("active_categories").insert([payload]).select();
       if (error) {
         afficherAlerte(" Erreur Supabase : " + error.message);
       } else if (data) {
-        setRapportsGroupes(p => [data[0], ...p]);
-        afficherAlerte("Rapport synchronisé !");
+        setCategoriesActives(p => [...p, data[0]]);
+        afficherAlerte("Catégorie ajoutée !");
       }
     } catch (err) {
-      afficherAlerte("Erreur réseau lors de la soumission du rapport.");
+      afficherAlerte("Erreur réseau lors de l'ajout.");
+    }
+  };
+
+  const handleInitCategories = async (defaultCats) => {
+    if (!estEnLigne) return;
+    try {
+      const payloads = defaultCats.map(name => ({ qg: utilisateur.qg, name }));
+      const { data, error } = await supabase.from("active_categories").insert(payloads).select();
+      if (error) {
+        afficherAlerte(" Erreur Supabase : " + error.message);
+      } else if (data) {
+        setCategoriesActives(data);
+        afficherAlerte("Catégories initialisées !");
+      }
+    } catch (err) {
+      afficherAlerte("Erreur réseau lors de l'initialisation.");
     }
   };
 
@@ -528,7 +597,7 @@ export default function App() {
 
   //  Fonction Gestionnaire (Handler) : Exécute une action métier ou UI
   const handleAddEvang = async (newEv) => {
-    const payload = { ...newEv, qg: utilisateur.qg };
+    const payload = { ...newEv, qg: utilisateur.qg, a_confesse: newEv.a_confesse === "Oui" };
     const localItem = { id: "temp-" + Date.now(), ...payload }; setEvangelisations((p) => [localItem, ...p]);
     if (!estEnLigne) {
       const queue = safeJSONParse("gms_offline_queue", []); queue.push({ action: "evangelisations", data: payload }); localStorage.setItem("gms_offline_queue", JSON.stringify(queue)); afficherAlerte(" Fiche conservée localement"); return;
@@ -733,9 +802,20 @@ export default function App() {
   const render = () => {
     if (chargementEnCours) return <div style={{ height: "60vh", display: "flex", alignItems: "center", justifyContent: "center", color: C.navy, fontSize: 16 }}> Synchronisation Cloud...</div>;
     const r = utilisateur.role;
-    const offrandesAdmin = offrandes.filter(o => !o.admin_archived);
-    const evangelisationsAdmin = evangelisations.filter(e => !e.admin_archived);
-    const rapportsGroupesAdmin = rapportsGroupes.filter(g => !g.admin_archived);
+    let offrandesAdmin = offrandes.filter(o => !o.admin_archived);
+    let evangelisationsAdmin = evangelisations.filter(e => !e.admin_archived);
+    let rapportsGroupesAdmin = rapportsGroupes.filter(g => !g.admin_archived);
+
+    if (r === "admin_financier") {
+      offrandesAdmin = offrandesAdmin.filter(o => !o.financier_archived);
+    } else if (r === "admin_secretariat") {
+      evangelisationsAdmin = evangelisationsAdmin.filter(e => !e.secretariat_archived);
+      rapportsGroupesAdmin = rapportsGroupesAdmin.filter(g => !g.secretariat_archived);
+    } else if (r === "super_admin") {
+      offrandesAdmin = offrandesAdmin.filter(o => !o.super_admin_archived);
+      evangelisationsAdmin = evangelisationsAdmin.filter(e => !e.super_admin_archived);
+      rapportsGroupesAdmin = rapportsGroupesAdmin.filter(g => !g.super_admin_archived);
+    }
 
     if (vueActive === "notifications") return (
       <NotifPanel
@@ -750,7 +830,7 @@ export default function App() {
       />
     );
 
-    if (r === "utilisateur" || r === "user") {
+    if (r === "utilisateur" || r === "user" || r === "baptise") {
       if (vueActive === "dashboard") return <UserAppDashboard utilisateur={utilisateur} offrandes={offrandes} />;
       if (vueActive === "offrandes") return <OfferingForm utilisateur={utilisateur} offrandes={offrandes} onAdd={gererAjoutOffrande} ajoutEnCours={ajoutEnCours} categoriesActives={categoriesActives} />;
       if (vueActive === "evangelizations") return <EvangelizationUserView utilisateur={utilisateur} evangelisations={evangelisations} onAdd={handleAddEvang} ajoutEnCours={ajoutEnCours} />;
@@ -768,7 +848,7 @@ export default function App() {
       if (vueActive === "dashboard") return <FinancierDashboard offrandes={offrandesAdmin} onResetMonth={handleResetMonthFinances} />;
       if (vueActive === "daily") return <FinancierRecap offrandes={offrandesAdmin} period="daily" onDelete={gererSuppressionOffrande} onEdit={gererModificationOffrande} />;
       if (vueActive === "weekly") return <FinancierRecap offrandes={offrandesAdmin} period="weekly" onDelete={gererSuppressionOffrande} onEdit={gererModificationOffrande} />;
-      if (vueActive === "sunday") return <SundayManagement utilisateur={utilisateur} offrandes={offrandesAdmin} onAdd={gererAjoutOffrande} ajoutEnCours={ajoutEnCours} categoriesActives={categoriesActives} onAddCat={handleAddCategory} onDelCat={handleDeleteCategory} />;
+      if (vueActive === "sunday") return <SundayManagement utilisateur={utilisateur} offrandes={offrandesAdmin} onAdd={gererAjoutOffrande} ajoutEnCours={ajoutEnCours} categoriesActives={categoriesActives} onAddCat={handleAddCategory} onDelCat={handleDeleteCategory} onInitCat={handleInitCategories} />;
       if (vueActive === "messages") return <SundaySendMessage onNotif={gererAjoutNotification} notifications={notifications} utilisateur={utilisateur} onDeleteNotif={gererSuppressionNotification} onUpdateNotifDate={gererMiseAJourDateNotification} />;
       if (vueActive === "report") return <ReportView offrandes={offrandesAdmin} evangelisations={evangelisationsAdmin} membres={membres} utilisateur={utilisateur} type="financier" />;
       if (vueActive === "archives") return <ArchivesView archives={archives} utilisateur={utilisateur} onArchive={gererArchivageFinances} offrandes={offrandes} onDeleteArchive={handleDeleteArchive} />;
@@ -786,8 +866,8 @@ export default function App() {
     }
     if (r === "super_admin") {
       if (vueActive === "dashboard") return <SuperAdminDash offrandes={offrandesAdmin} evangelisations={evangelisationsAdmin} membres={membres} onReset={handleResetData} setVueActive={setVueActive} />;
-      if (vueActive === "finances") return <FinancierDashboard offrandes={offrandesAdmin} />;
-      if (vueActive === "secretariat") return <SecretariatDashboard evangelisations={evangelisationsAdmin} membres={membres} />;
+      if (vueActive === "finances") return <FinancierDashboard offrandes={offrandesAdmin} onResetMonth={handleResetMonthFinances} />;
+      if (vueActive === "secretariat") return <SecretariatDashboard evangelisations={evangelisationsAdmin} membres={membres} onResetMonth={handleResetMonthEvang} />;
       if (vueActive === "users") return <SuperAdminUsersView membres={membres} />;
       if (vueActive === "system_users") return <SystemAdminView utilisateur={utilisateur} onToast={afficherAlerte} mode="users" />;
       if (vueActive === "system_codes") return <SystemAdminView utilisateur={utilisateur} onToast={afficherAlerte} mode="codes" />;

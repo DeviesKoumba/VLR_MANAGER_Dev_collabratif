@@ -56,7 +56,7 @@ export const SecretariatDashboard = ({ evangelisations, membres, onResetMonth })
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 16, flexWrap: "wrap", gap: 16 }}>
         <SH title="Secrétariat - Vue Détaillée" />
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-          <Btn onClick={onResetMonth} variant="danger"><Icon name="trash" /> Réinit. Mois</Btn>
+          {onResetMonth && <Btn onClick={onResetMonth} variant="danger"><Icon name="trash" /> Réinit. Mois</Btn>}
         </div>
         <div style={{ minWidth: 200, marginBottom: 16 }}>
           <Sel value={period} onChange={setPeriod} options={["Jour", "Semaine", "Mois", "Global"]} />

@@ -22,6 +22,7 @@ DROP TABLE IF EXISTS public.evang             CASCADE;
 DROP TABLE IF EXISTS public.members           CASCADE;
 DROP TABLE IF EXISTS public.offerings         CASCADE;
 DROP TABLE IF EXISTS public.profiles          CASCADE;
+DROP TABLE IF EXISTS public.access_codes      CASCADE;
 
 
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -33,7 +34,7 @@ CREATE TABLE public.profiles (
   id          UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   nom         TEXT,
   role        TEXT NOT NULL DEFAULT 'utilisateur'
-                CHECK (role IN ('utilisateur','berger','admin_financier','admin_secretariat','super_admin')),
+                CHECK (role IN ('utilisateur','baptise','berger','admin_financier','admin_secretariat','super_admin')),
   qg          TEXT NOT NULL DEFAULT 'Fès'
                 CHECK (qg IN ('Fès','Rabat','Meknès','Casablanca')),
   phone       TEXT,
@@ -105,9 +106,11 @@ CREATE TABLE public.offerings (
   "dimType"      TEXT,
   "adminEntry"   BOOLEAN DEFAULT FALSE,
   "responsabilite" TEXT,
-  user_archived  BOOLEAN DEFAULT FALSE,
-  admin_archived BOOLEAN DEFAULT FALSE,
-  created_at     TIMESTAMPTZ DEFAULT NOW()
+  user_archived        BOOLEAN DEFAULT FALSE,
+  admin_archived       BOOLEAN DEFAULT FALSE,
+  financier_archived   BOOLEAN DEFAULT FALSE,
+  super_admin_archived BOOLEAN DEFAULT FALSE,
+  created_at           TIMESTAMPTZ DEFAULT NOW()
 );
 
 ALTER TABLE public.offerings ENABLE ROW LEVEL SECURITY;

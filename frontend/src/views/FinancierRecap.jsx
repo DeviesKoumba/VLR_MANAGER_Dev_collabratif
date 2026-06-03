@@ -35,7 +35,8 @@ export const FinancierRecap = ({ offrandes, period = "daily", onDelete, onEdit }
           <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: 14 }}>
             <thead>
               <tr style={{ borderBottom: `1px solid ${C.border}`, color: C.textMid }}>
-                <th style={{ padding: "12px 8px" }}>Fidèle / Origine</th>
+                <th style={{ padding: "12px 8px" }}>Donateur</th>
+                <th style={{ padding: "12px 8px" }}>Saisie par</th>
                 <th style={{ padding: "12px 8px" }}>Jour</th>
                 <th style={{ padding: "12px 8px" }}>Type d'Offrande</th>
                 <th style={{ padding: "12px 8px" }}>Montant</th>
@@ -45,7 +46,24 @@ export const FinancierRecap = ({ offrandes, period = "daily", onDelete, onEdit }
             <tbody>
               {data.map(o => (
                 <tr key={o.id} style={{ borderBottom: `1px solid ${C.border}` }}>
-                  <td style={{ padding: "12px 8px" }}>{o.userName}</td>
+                    <td style={{ padding: "12px 8px" }}>
+                      {o.donateur ? (
+                        <>
+                          <div style={{ fontWeight: 500 }}>{o.donateur}</div>
+                          {o.responsabilite && (
+                            <div style={{ fontSize: 11, color: C.textMid }}>
+                              ({o.responsabilite})
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div style={{ fontWeight: 500 }}>{o.userName}</div>
+                      )}
+                    </td>
+                    <td style={{ padding: "12px 8px", fontSize: 13, color: C.textMid }}>
+                      {o.adminEntry ? "Intendant" : "Membre"}<br />
+                      <span style={{ fontSize: 11, color: C.textLight }}>({o.userName})</span>
+                    </td>
                   <td style={{ padding: "12px 8px" }}>{o.jour}</td>
                   <td style={{ padding: "12px 8px" }}>
                     <div style={{ display: "flex", gap: 8, alignItems: "center" }}>

@@ -23,7 +23,7 @@ import html2pdf from 'html2pdf.js';
   // ============================================================================
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
-export const SundayManagement = ({ utilisateur, offrandes, onAdd, ajoutEnCours, categoriesActives, onAddCat, onDelCat }) => {
+export const SundayManagement = ({ utilisateur, offrandes, onAdd, ajoutEnCours, categoriesActives, onAddCat, onDelCat, onInitCat }) => {
   const isAdmin = !utilisateur || utilisateur.role === "admin_financier" || utilisateur.role === "super_admin";
   const [activeTab, setActiveTab] = useState(isAdmin ? "semaine" : "weekend");
   
@@ -43,7 +43,10 @@ export const SundayManagement = ({ utilisateur, offrandes, onAdd, ajoutEnCours, 
   // Déterminer les options en fonction du jour
   const getOptionsForDay = () => {
     if (jourCollecte === "Dimanche" || jourCollecte === "Mercredi") {
-      return categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : (jourCollecte === "Dimanche" ? SUNDAY_TYPES : WEDNESDAY_TYPES);
+      if (categoriesActives && categoriesActives.length > 0) {
+        return categoriesActives.map(c => c.name);
+      }
+      return ["Aucune catégorie"];
     }
     if (jourCollecte === "Vendredi") return ["Culte de prières"];
     if (jourCollecte === "Samedi") return ["Offrandes PGFC"];
@@ -67,10 +70,21 @@ export const SundayManagement = ({ utilisateur, offrandes, onAdd, ajoutEnCours, 
     }
   }, [jourCollecte, categoriesActives]);
 
+  const isAnonymous = [
+    "vie", "compassion", 
+    "1ere offrande", "1ère offrande", "premiere offrande", "première offrande", 
+    "2eme offrande", "2ème offrande", "deuxieme offrande", "deuxième offrande"
+  ].includes(cat.toLowerCase());
+  const showDonateur = !isAnonymous;
+
   const submit = () => {
     if (!montant || isNaN(Number(montant))) return;
     if (!cat) return;
-
+    if (showDonateur && (!donateur || !responsabilite)) {
+      alert("Veuillez renseigner le nom et la responsabilité du donateur.");
+      return;
+    }
+  
     const finalType = (cat === "Soutien" || cat === "Soutiens") ? subSoutien : cat;
 
     onAdd({ 
@@ -83,8 +97,8 @@ export const SundayManagement = ({ utilisateur, offrandes, onAdd, ajoutEnCours, 
       date: new Date().toISOString().split("T")[0], 
       isDimanche: jourCollecte === "Dimanche" || jourCollecte === "Samedi", 
       adminEntry: true,
-      donateur: (cat === "Soutien" || cat === "Soutiens") ? donateur : null,
-      responsabilite: (cat === "Soutien" || cat === "Soutiens") ? responsabilite : null
+      donateur: showDonateur ? donateur : null,
+      responsabilite: showDonateur ? responsabilite : null
     });
     setMontant("");
     setDonateur("");
@@ -118,10 +132,13 @@ export const SundayManagement = ({ utilisateur, offrandes, onAdd, ajoutEnCours, 
           <Sel label="Catégorie d'offrande" value={cat} onChange={setCat} options={currentOptions} />
           
           {(cat === "Soutien" || cat === "Soutiens") && (
+            <Sel label="Spécifier le type de Soutien" value={subSoutien} onChange={setSubSoutien} options={["Soutien Communautaire", "Soutien Impact", "Soutien Gaius 3j", "Soutien Missions"]} />
+          )}
+
+          {showDonateur && (
             <>
-              <Sel label="Spécifier le type de Soutien" value={subSoutien} onChange={setSubSoutien} options={["Soutien Communautaire", "Soutien Impact", "Soutien Gaius 3j", "Soutien Missions"]} />
-              <Inp label="Nom du donateur (Optionnel)" value={donateur} onChange={setDonateur} />
-              <Inp label="Responsabilité (Optionnel)" value={responsabilite} onChange={setResponsabilite} />
+              <Inp label="Nom du donateur" value={donateur} onChange={setDonateur} required />
+              <Inp label="Responsabilité" value={responsabilite} onChange={setResponsabilite} required />
             </>
           )}
 
@@ -143,7 +160,14 @@ export const SundayManagement = ({ utilisateur, offrandes, onAdd, ajoutEnCours, 
                   <button onClick={() => { if(window.confirm("Supprimer cette catégorie ?")) onDelCat(c.id); }} style={{ background: "none", border: "none", color: C.danger, cursor: "pointer" }}><Icon name="trash" size={14} /></button>
                 </div>
               ))}
-              {(!categoriesActives || categoriesActives.length === 0) && <div style={{ padding: 12, fontSize: 13, color: C.textMid }}>Aucune catégorie.</div>}
+              {(!categoriesActives || categoriesActives.length === 0) && (
+                <div style={{ padding: 12, fontSize: 13, color: C.textMid, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  Aucune catégorie.
+                  <Btn onClick={() => onInitCat(Array.from(new Set([...SUNDAY_TYPES, ...WEDNESDAY_TYPES])))} variant="primary" size="sm">
+                    Initialiser les catégories par défaut
+                  </Btn>
+                </div>
+              )}
             </div>
           </Card>
         )}

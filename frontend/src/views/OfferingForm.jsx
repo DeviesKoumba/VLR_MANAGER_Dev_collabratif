@@ -24,12 +24,12 @@ import html2pdf from 'html2pdf.js';
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
 export const OfferingForm = ({ utilisateur, onAdd, offrandes, ajoutEnCours, categoriesActives }) => {
-  const allowedDays = (utilisateur.role === "utilisateur" || utilisateur.role === "berger") ? ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"] : DAYS;
+  const allowedDays = ["utilisateur", "baptise", "berger"].includes(utilisateur.role) ? ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"] : DAYS;
   //  État local (State) : Variables réactives de l'interface
   const [jour, setJour] = useState("Lundi");
   
-  const sundayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : SUNDAY_TYPES;
-  const wednesdayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : WEDNESDAY_TYPES;
+  const sundayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : ["Aucune catégorie"];
+  const wednesdayOptions = categoriesActives && categoriesActives.length > 0 ? categoriesActives.map(c => c.name) : ["Aucune catégorie"];
 
   //  État local (State) : Variables réactives de l'interface
   const [type, setType] = useState("Offrande standard");

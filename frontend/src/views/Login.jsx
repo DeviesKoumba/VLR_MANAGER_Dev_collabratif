@@ -54,7 +54,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
       // Bloc try/catch : Sécurisation de l'exécution contre les erreurs
     try {
       if (isSignUp) {
-        if (role !== "utilisateur") {
+        if (role !== "utilisateur" && role !== "baptise") {
           const { data: codeData, error: codeError } = await supabase
             .from("access_codes")
             .select("code")
@@ -168,8 +168,8 @@ export const Login = ({ onAuthSuccess, onToast }) => {
                 <Sel label="Votre Quartier Général (QG)" value={qg} onChange={setQg} options={QG_LIST} required />
                 <Inp label="Nom complet" value={nom} onChange={setNom} required placeholder="Ex: Devies KOUMBA" />
                 <Inp label="Numéro de Téléphone" value={phone} onChange={setPhone} placeholder="Ex: +212..." />
-                <Sel label="Votre Rôle" value={role} onChange={setRole} options={[{ value: "utilisateur", label: "Fidèle" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Super Admin" }]} />
-                {role !== "utilisateur" && (
+                <Sel label="Votre Rôle" value={role} onChange={setRole} options={[{ value: "utilisateur", label: "Membre" }, { value: "baptise", label: "Baptisé(e)" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Super Admin" }]} />
+                {role !== "utilisateur" && role !== "baptise" && (
                   <Inp
                     label={`Code d'accès secret (${roleName(role)})`}
                     value={secretCode}

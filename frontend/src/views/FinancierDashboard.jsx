@@ -44,7 +44,7 @@ export const FinancierDashboard = ({ offrandes, onResetMonth }) => {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 16, flexWrap: "wrap", gap: 16 }}>
         <SH title="Intendance - Vue Détaillée" />
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-          <Btn onClick={onResetMonth} variant="danger"><Icon name="trash" /> Réinit. Mois</Btn>
+          {onResetMonth && <Btn onClick={onResetMonth} variant="danger"><Icon name="trash" /> Réinit. Mois</Btn>}
         </div>
         <div style={{ minWidth: 200, marginBottom: 16 }}>
           <Sel value={period} onChange={setPeriod} options={["Jour", "Semaine", "Mois", "Global"]} />
@@ -66,7 +66,8 @@ export const FinancierDashboard = ({ offrandes, onResetMonth }) => {
               <thead>
                 <tr style={{ borderBottom: `1px solid ${C.border}`, color: C.textMid }}>
                   <th style={{ padding: "12px 8px" }}>Date</th>
-                  <th style={{ padding: "12px 8px" }}>Fidèle / Origine</th>
+                  <th style={{ padding: "12px 8px" }}>Donateur</th>
+                  <th style={{ padding: "12px 8px" }}>Saisie par</th>
                   <th style={{ padding: "12px 8px" }}>Type d'Offrande</th>
                   <th style={{ padding: "12px 8px" }}>Montant</th>
                 </tr>
@@ -79,12 +80,22 @@ export const FinancierDashboard = ({ offrandes, onResetMonth }) => {
                     <tr key={o.id} className="dynamic-row" style={{ borderBottom: `1px solid ${C.border}` }}>
                       <td style={{ padding: "12px 8px" }}>{o.date} ({o.jour})</td>
                       <td style={{ padding: "12px 8px" }}>
-                        {o.userName}
-                        {o.adminEntry && (
-                          <span style={{ display: 'block', fontSize: 11, color: C.textLight }}>
-                            (Saisie par : {o.responsabilite || "Intendant"})
-                          </span>
+                        {o.donateur ? (
+                          <>
+                            <div style={{ fontWeight: 500 }}>{o.donateur}</div>
+                            {o.responsabilite && (
+                              <div style={{ fontSize: 11, color: C.textMid }}>
+                                ({o.responsabilite})
+                              </div>
+                            )}
+                          </>
+                        ) : (
+                          <div style={{ fontWeight: 500 }}>{o.userName}</div>
                         )}
+                      </td>
+                      <td style={{ padding: "12px 8px", fontSize: 13, color: C.textMid }}>
+                        {o.adminEntry ? "Intendant" : "Membre"}<br />
+                        <span style={{ fontSize: 11, color: C.textLight }}>({o.userName})</span>
                       </td>
                       <td style={{ padding: "12px 8px" }}>{o.type}</td>
                       <td style={{ padding: "12px 8px", fontWeight: "bold", color: C.gold }}>{fmtM(o.montant)}</td>

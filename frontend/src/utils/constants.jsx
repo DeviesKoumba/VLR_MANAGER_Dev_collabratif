@@ -277,11 +277,8 @@ export const Icon = ({ name, size = 18, color = "currentColor", strokeWidth = 2,
 );
 
 //  CONFIGURATION SUPABASE 
-export const supabaseUrl = "https://enmfptrzmqjofgetcxnr.supabase.co";
-  // ============================================================================
-  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
-  // ============================================================================
-export const supabaseKey = "sb_publishable_B7McHwaf5idAOF4LTWQqgQ_SWV52RZw";
+export const supabaseUrl = "https://iviuvlewuduwutknraqx.supabase.co";
+export const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2aXV2bGV3dWR1d3V0a25yYXF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0OTI2NzEsImV4cCI6MjA5NjA2ODY3MX0.YKiWpENHNJ4HAOkWgvoTlfZCGktLVdMpPC4KmP6o7WA";
   // ============================================================================
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
@@ -382,7 +379,8 @@ export const fallbackCopy = (text, onToast) => {
   // ============================================================================
 export const roleName = (r) =>
   ({
-    utilisateur: "Membres",
+    utilisateur: "Membre",
+    baptise: "Baptisé(e)",
     berger: "Berger",
     admin_financier: "Admin Financier",
     admin_secretariat: "Admin Secrétariat",
@@ -395,6 +393,7 @@ export const roleName = (r) =>
 export const roleColor = (r) =>
   ({
     utilisateur: C.info,
+    baptise: C.info,
     berger: C.success,
     admin_financier: C.gold,
     admin_secretariat: C.purple,
@@ -406,6 +405,13 @@ export const roleColor = (r) =>
   // ============================================================================
 export const NAV = {
   utilisateur: [
+    { v: "dashboard", icon: "home", label: "Accueil" },
+    { v: "offrandes", icon: "wallet", label: "Mes Offrandes" },
+    { v: "evangelizations", icon: "book", label: "Évangélisations" },
+    { v: "recap", icon: "chart", label: "Mon Récap" },
+    { v: "notifications", icon: "bell", label: "Notifications" },
+  ],
+  baptise: [
     { v: "dashboard", icon: "home", label: "Accueil" },
     { v: "offrandes", icon: "wallet", label: "Mes Offrandes" },
     { v: "evangelizations", icon: "book", label: "Évangélisations" },
