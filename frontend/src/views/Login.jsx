@@ -59,6 +59,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
             .from("access_codes")
             .select("code")
             .eq("role", role)
+            .eq("qg", qg)
             .single();
 
           if (codeError || !codeData || secretCode !== codeData.code) {

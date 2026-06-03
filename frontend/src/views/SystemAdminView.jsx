@@ -24,7 +24,7 @@ export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
   }, []);
 
   const fetchCodes = async () => {
-    const { data } = await supabase.from('access_codes').select('*').order('id');
+    const { data } = await supabase.from('access_codes').select('*').eq('qg', utilisateur.qg).order('id');
     if (data) setCodes(data);
   };
 

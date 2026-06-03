@@ -523,13 +523,15 @@ CREATE POLICY "Suppression archives (admin)"
 
 
 -- ─────────────────────────────────────────────────────────────────────────────
--- TABLE 10 : access_codes (Codes secrets d'accès par rôle)
+-- TABLE 10 : access_codes (Codes secrets d'accès par rôle et par QG)
 -- ─────────────────────────────────────────────────────────────────────────────
 CREATE TABLE public.access_codes (
   id         BIGSERIAL PRIMARY KEY,
-  role       TEXT UNIQUE NOT NULL,
+  qg         TEXT NOT NULL,
+  role       TEXT NOT NULL,
   code       TEXT NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(qg, role)
 );
 
 ALTER TABLE public.access_codes ENABLE ROW LEVEL SECURITY;
@@ -546,12 +548,24 @@ CREATE POLICY "Modification des codes par Super Admin"
     EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'super_admin')
   );
 
--- Insertion des codes par défaut
-INSERT INTO public.access_codes (role, code) VALUES
-  ('berger', 'BERGER-2026'),
-  ('admin_financier', 'FINANCE-2026'),
-  ('admin_secretariat', 'SECRETAIRE-2026'),
-  ('super_admin', 'SUPER_ADMIN-2026');
+-- Insertion des codes par défaut pour chaque QG
+INSERT INTO public.access_codes (qg, role, code) VALUES
+  ('Fès', 'berger', 'FES-BERGER-2026'),
+  ('Fès', 'admin_financier', 'FES-FINANCE-2026'),
+  ('Fès', 'admin_secretariat', 'FES-SECRETAIRE-2026'),
+  ('Fès', 'super_admin', 'FES-SUPER_ADMIN-2026'),
+  ('Rabat', 'berger', 'RABAT-BERGER-2026'),
+  ('Rabat', 'admin_financier', 'RABAT-FINANCE-2026'),
+  ('Rabat', 'admin_secretariat', 'RABAT-SECRETAIRE-2026'),
+  ('Rabat', 'super_admin', 'RABAT-SUPER_ADMIN-2026'),
+  ('Meknès', 'berger', 'MEKNES-BERGER-2026'),
+  ('Meknès', 'admin_financier', 'MEKNES-FINANCE-2026'),
+  ('Meknès', 'admin_secretariat', 'MEKNES-SECRETAIRE-2026'),
+  ('Meknès', 'super_admin', 'MEKNES-SUPER_ADMIN-2026'),
+  ('Casablanca', 'berger', 'CASA-BERGER-2026'),
+  ('Casablanca', 'admin_financier', 'CASA-FINANCE-2026'),
+  ('Casablanca', 'admin_secretariat', 'CASA-SECRETAIRE-2026'),
+  ('Casablanca', 'super_admin', 'CASA-SUPER_ADMIN-2026');
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- ACTIVATION DES REALTIME SUBSCRIPTIONS (pour les WebSockets)
