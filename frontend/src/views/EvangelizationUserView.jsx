@@ -39,7 +39,7 @@ export const EvangelizationUserView = ({ utilisateur, evangelisations, onAdd, aj
   //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
     <div>
-      <SH title="Évangélisation" sub="Enregistrez les âmes que vous avez gagnées au Seigneur" />
+      <SH title="Évangélisation" sub="Enregistrez les âmes que vous avez evangélisées " />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 20 }}>
         <Card>
           <h3>Nouvelle Fiche Évangélisation</h3>

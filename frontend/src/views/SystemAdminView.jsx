@@ -7,7 +7,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { supabase, C, QG_LIST, Icon } from '../utils/constants';
+import { supabase, C, QG_LIST, Icon, roleName } from '../utils/constants';
 import { Card, Btn, Inp, Sel, SH } from '../components/ui';
 
 export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
@@ -88,7 +88,7 @@ export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
               {codes.filter(c => utilisateur.role === "admin_national" ? c.role !== "admin_national" : c.role !== "super_admin").map(c => (
                 <div key={c.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 16, border: `1px solid ${C.border}`, borderRadius: 8 }}>
-                  <div style={{ fontWeight: 'bold', color: C.primary, textTransform: 'uppercase' }}>{c.role.replace('_', ' ')}</div>
+                  <div style={{ fontWeight: 'bold', color: C.primary, textTransform: 'uppercase' }}>{roleName(c.role)}</div>
                   <div style={{ display: 'flex', gap: 10 }}>
                     <Inp 
                       value={c.code} 
@@ -121,12 +121,12 @@ export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
             <button 
               onClick={() => setActiveTab('admins')}
               style={{ padding: '8px 20px', borderRadius: 24, border: 'none', background: activeTab === 'admins' ? C.navy : 'transparent', color: activeTab === 'admins' ? C.white : C.textMid, cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.2s' }}>
-              Staff & Admins
+              Admins
             </button>
             <button 
               onClick={() => setActiveTab('membres')}
               style={{ padding: '8px 20px', borderRadius: 24, border: 'none', background: activeTab === 'membres' ? C.navy : 'transparent', color: activeTab === 'membres' ? C.white : C.textMid, cursor: 'pointer', fontWeight: 'bold', transition: 'all 0.2s' }}>
-              Bergers & Fidèles
+              Autres catégories
             </button>
           </div>
         </div>
@@ -136,7 +136,7 @@ export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
             <thead>
               <tr style={{ background: C.bg, borderBottom: `2px solid ${C.border}` }}>
                 <th style={{ padding: 12 }}>Nom</th>
-                <th style={{ padding: 12 }}>Rôle (Poste)</th>
+                <th style={{ padding: 12 }}>Rôles</th>
                 <th style={{ padding: 12 }}>QG</th>
                 {showGroupe && <th style={{ padding: 12 }}>Groupe (PGFC)</th>}
                 <th style={{ padding: 12 }}>Statut</th>

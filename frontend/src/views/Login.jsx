@@ -172,7 +172,7 @@ export const Login = ({ onAuthSuccess, onToast }) => {
                 )}
                 <Inp label="Nom complet" value={nom} onChange={setNom} required placeholder="Ex: Devies KOUMBA" />
                 <Inp label="Numéro de Téléphone" value={phone} onChange={setPhone} placeholder="Ex: +212..." />
-                <Sel label="Votre Rôle" value={role} onChange={setRole} options={[{ value: "utilisateur", label: "Membre" }, { value: "baptise", label: "Baptisé(e)" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Super Admin" }, { value: "admin_national", label: "Admin National" }]} />
+                <Sel label="Votre Rôle" value={role} onChange={setRole} options={[{ value: "utilisateur", label: "Membre" }, { value: "baptise", label: "Baptisé(e)" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Admin QG" }, { value: "admin_national", label: "Admin National" }]} />
                 {role !== "utilisateur" && role !== "baptise" && (
                   <Inp
                     label={`Code d'accès secret (${roleName(role)})`}

@@ -384,7 +384,7 @@ export const roleName = (r) =>
     berger: "Berger",
     admin_financier: "Admin Financier",
     admin_secretariat: "Admin Secrétariat",
-    super_admin: "Super Admin",
+    super_admin: "Admin QG",
   }[r] || r);
 
   // ============================================================================

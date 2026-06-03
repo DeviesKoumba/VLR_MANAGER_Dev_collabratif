@@ -26,9 +26,9 @@ import html2pdf from 'html2pdf.js';
 export const SuperAdminDash = ({ offrandes, evangelisations, membres, onReset, setVueActive }) => {
   return (
     <div>
-      <SH title="Super Administration Générale" sub="Contrôle absolu de l'écosystème GMS" />
+      <SH title="Gestion de votre QG" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16, marginBottom: 24 }}>
-        <StatCard onClick={() => setVueActive("finances")} icon="wallet" label="Fonds Cloud" value={fmtM(offrandes.reduce((s, o) => s + o.montant, 0))} color={C.gold} sub="Cliquez pour voir les finances" />
+        <StatCard onClick={() => setVueActive("finances")} icon="wallet" label="Fonds disponibles" value={fmtM(offrandes.reduce((s, o) => s + o.montant, 0))} color={C.gold} sub="Cliquez pour voir les finances" />
         <StatCard onClick={() => setVueActive("secretariat")} icon="book" label="Fiches Évang." value={evangelisations.length} color={C.purple} sub="Cliquez pour voir le registre" />
         <StatCard onClick={() => setVueActive("users")} icon="users" label="Membres" value={membres.length} color={C.success} sub="Cliquez pour voir la liste" />
       </div>
