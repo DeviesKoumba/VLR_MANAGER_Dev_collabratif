@@ -1,149 +1,195 @@
 /**
- * ============================================================================
- * VLR MANAGER - FICHIER TECHNIQUE & DOCUMENTATION
- * Fichier : index.jsx
- * ============================================================================
- * Ce fichier fait partie intégrante du frontend React de l'application VLR MANAGER.
- * Il a été développé pour gérer les opérations du quartier général (QG).
- * Toutes les variables d'état, les props et les méthodes principales sont commentées
- * et francisées pour faciliter la maintenance par l'équipe technique.
- * 
- * STRUCTURE & RESPONSABILITÉ :
- * - Gère l'affichage UI ou la logique métier liée au domaine spécifique du fichier.
- * - S'intègre avec le state global (passé en props) ou avec le Backend Supabase.
- * - Tolérance aux pannes implémentée via des vérifications conditionnelles.
- * ============================================================================
+ * ui/index.jsx — Composants de base VLR Manager
+ * Design System : Tailwind v4 + Glassmorphisme + palette Navy/Or
  */
 
 import React from 'react';
 import { C, Icon } from '../../utils/constants';
 
-//  BASE UI COMPONENTS 
-export const Card = ({ children, style = {} }) => (
-  <div className="no-print dynamic-card" style={{ background: C.white, borderRadius: 12, border: `1px solid ${C.border}`, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.05)", ...style }}>
+// ── Card ────────────────────────────────────────────────────────────
+export const Card = ({ children, glass = false, className = '', style = {} }) => (
+  <div
+    className={`no-print ${glass ? 'card-glass' : 'card'} ${className}`}
+    style={style}
+  >
     {children}
   </div>
 );
 
-  // ============================================================================
-  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
-  // ============================================================================
-export const StatCard = ({ label, value, icon, color = C.gold, sub, onClick }) => (
+// ── StatCard ────────────────────────────────────────────────────────
+export const StatCard = ({ label, value, icon, color = '#d4a017', sub, onClick, glass = false }) => (
   <div
-    className="no-print"
+    className={`no-print fade-in ${glass ? 'card-glass' : 'card'} ${onClick ? 'cursor-pointer' : ''}`}
     onClick={onClick}
-    style={{
-      background: C.white,
-      borderRadius: 12,
-      border: `1px solid ${C.border}`,
-      padding: "16px 20px",
-      boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
-      cursor: onClick ? "pointer" : "default",
-      transition: "transform 0.1s ease-in-out"
-    }}
-    onMouseEnter={(e) => onClick && (e.currentTarget.style.transform = "scale(1.02)")}
-    onMouseLeave={(e) => onClick && (e.currentTarget.style.transform = "scale(1)")}
+    style={{ borderLeft: `4px solid ${color}` }}
   >
-    <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
-      <div style={{ width: 40, height: 40, borderRadius: 10, background: color + "15", display: "flex", alignItems: "center", justifyContent: "center", color: color }}>
-        <Icon name={icon} size={20} />
+    {/* Orbe lumineuse décorative (glassmorphisme) */}
+    <div
+      style={{
+        position: 'absolute', top: -20, right: -20, width: 80, height: 80,
+        borderRadius: '50%', background: color, opacity: .07, filter: 'blur(20px)',
+        pointerEvents: 'none'
+      }}
+    />
+    <div style={{ position: 'relative' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
+        <div
+          style={{
+            width: 42, height: 42, borderRadius: 12,
+            background: color + '18', color,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            border: `1px solid ${color}28`,
+          }}
+        >
+          <Icon name={icon} size={20} />
+        </div>
+        <span style={{
+          fontSize: 11, fontWeight: 700, textTransform: 'uppercase',
+          letterSpacing: '.07em', color: 'var(--color-text-light)'
+        }}>
+          {label}
+        </span>
       </div>
-      <div style={{ fontSize: 12, color: C.textMid, fontWeight: 600, textTransform: "uppercase", letterSpacing: 0.5 }}>
-        {label}
+      <div style={{ fontSize: 30, fontWeight: 800, color: 'var(--color-text)', letterSpacing: '-.03em' }}>
+        {value}
       </div>
+      {sub && (
+        <div style={{ fontSize: 12, color: 'var(--color-text-light)', marginTop: 6 }}>
+          {sub}
+        </div>
+      )}
     </div>
-    <div style={{ fontSize: 26, fontWeight: 700, color: C.text }}>{value}</div>
-    {sub && <div style={{ fontSize: 12, color: C.textLight, marginTop: 4 }}>{sub}</div>}
   </div>
 );
 
-  // ============================================================================
-  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
-  // ============================================================================
-export const Btn = ({ children, onClick, variant = "primary", size = "md", disabled = false, full = false, style = {}, type = "button" }) => {
-  const vs = {
-    primary: { bg: C.navy, cl: C.white },
-    gold: { bg: C.gold, cl: C.white },
-    danger: { bg: C.danger, cl: C.white },
-    success: { bg: C.success, cl: C.white },
-    outline: { bg: "transparent", cl: C.navy, border: `1px solid ${C.navy}` },
-    ghost: { bg: "transparent", cl: C.textMid, border: `1px solid ${C.border}` }
-  };
-  const ss = { sm: { p: "6px 14px", fs: 12 }, md: { p: "10px 20px", fs: 14 } };
-  const v = vs[variant] || vs.primary, s = ss[size] || ss.md;
-
-  //  Rendu Visuel (JSX) : Construit l'interface utilisateur
-  return (
-    <button
-      type={type}
-      onClick={onClick}
-      disabled={disabled}
-      style={{
-        background: v.bg, color: v.cl, border: v.border || "none", borderRadius: 8, padding: s.p, fontSize: s.fs, fontWeight: 500,
-        cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.6 : 1, width: full ? "100%" : "auto", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, ...style,
-      }}
-    >
-      {children}
-    </button>
-  );
+// ── Btn ─────────────────────────────────────────────────────────────
+const VARIANT_CLASS = {
+  primary: 'btn-primary',
+  gold:    'btn-gold',
+  danger:  'btn-danger',
+  success: 'btn-success',
+  outline: 'btn-outline',
+  ghost:   'btn-ghost',
+  glass:   'btn-glass',
 };
 
-  // ============================================================================
-  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
-  // ============================================================================
-export const Inp = ({ label, value, onChange, type = "text", placeholder = "", required = false, style = {}, suffix = null }) => (
-  <div style={{ marginBottom: 16, position: "relative", ...style }}>
-    {label && <label style={{ display: "block", fontSize: 13, color: C.textMid, marginBottom: 6, fontWeight: 500 }}>{label} {required && <span style={{ color: C.danger }}>*</span>}</label>}
+export const Btn = ({
+  children, onClick, variant = 'primary', size = 'md',
+  disabled = false, full = false, className = '', type = 'button', style = {},
+}) => (
+  <button
+    type={type}
+    onClick={onClick}
+    disabled={disabled}
+    style={{ width: full ? '100%' : 'auto', ...style }}
+    className={`btn-base ${VARIANT_CLASS[variant] || 'btn-primary'} ${size === 'sm' ? 'btn-sm' : ''} ${className}`}
+  >
+    {children}
+  </button>
+);
+
+// ── Inp (Input) ──────────────────────────────────────────────────────
+export const Inp = ({
+  label, value, onChange, type = 'text', placeholder = '',
+  required = false, className = '', suffix = null, style = {},
+}) => (
+  <div style={{ marginBottom: 16, position: 'relative', ...style }} className={className}>
+    {label && (
+      <label style={{
+        display: 'block', fontSize: 11.5, fontWeight: 700, marginBottom: 7,
+        color: 'var(--color-text-mid)', textTransform: 'uppercase', letterSpacing: '.06em'
+      }}>
+        {label} {required && <span style={{ color: 'var(--color-danger-600)' }}>*</span>}
+      </label>
+    )}
     <input
-      type={type} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} required={required}
-      style={{ width: "100%", padding: "10px 14px", paddingRight: suffix ? 40 : 14, border: `1px solid ${C.border}`, borderRadius: 8, fontSize: 14, color: C.text, background: C.white, boxSizing: "border-box", outline: "none" }}
+      type={type}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      placeholder={placeholder}
+      required={required}
+      className="input-base"
+      style={suffix ? { paddingRight: 40 } : {}}
     />
-    {suffix && <div style={{ position: "absolute", right: 12, top: label ? 32 : 12 }}>{suffix}</div>}
+    {suffix && (
+      <div style={{
+        position: 'absolute', right: 13,
+        top: label ? 34 : 12,
+        color: 'var(--color-text-light)'
+      }}>
+        {suffix}
+      </div>
+    )}
   </div>
 );
 
-  // ============================================================================
-  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
-  // ============================================================================
-export const Sel = ({ label, value, onChange, options, required = false }) => (
-  <div style={{ marginBottom: 16 }}>
-    {label && <label style={{ display: "block", fontSize: 13, color: C.textMid, marginBottom: 6, fontWeight: 500 }}>{label} {required && <span style={{ color: C.danger }}>*</span>}</label>}
+// ── Sel (Select) ─────────────────────────────────────────────────────
+export const Sel = ({ label, value, onChange, options, required = false, className = '' }) => (
+  <div style={{ marginBottom: 16 }} className={className}>
+    {label && (
+      <label style={{
+        display: 'block', fontSize: 11.5, fontWeight: 700, marginBottom: 7,
+        color: 'var(--color-text-mid)', textTransform: 'uppercase', letterSpacing: '.06em'
+      }}>
+        {label} {required && <span style={{ color: 'var(--color-danger-600)' }}>*</span>}
+      </label>
+    )}
     <select
-      value={value} onChange={(e) => onChange(e.target.value)}
-      style={{ width: "100%", padding: "10px 14px", border: `1px solid ${C.border}`, borderRadius: 8, fontSize: 14, color: C.text, background: C.white, boxSizing: "border-box", outline: "none" }}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="input-base"
     >
       {options.map((o) => (
-        <option key={o.value || o} value={o.value || o}>{o.label || o}</option>
+        <option key={o.value ?? o} value={o.value ?? o}>
+          {o.label ?? o}
+        </option>
       ))}
     </select>
   </div>
 );
 
-  // ============================================================================
-  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
-  // ============================================================================
-export const Tbl = ({ headers, rows, emptyMsg = "Aucune donnée" }) => (
-  <div style={{ overflowX: "auto" }}>
-    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+// ── Tbl (Table) ───────────────────────────────────────────────────────
+export const Tbl = ({ headers, rows, emptyMsg = 'Aucune donnée' }) => (
+  <div className="table-container">
+    <table className="table-base">
       <thead>
-        <tr style={{ background: C.bg }}>
-          {headers.map((h, i) => <th key={i} style={{ padding: "12px 14px", textAlign: "left", color: C.textMid, fontWeight: 600, fontSize: 12, textTransform: "uppercase", borderBottom: `2px solid ${C.border}` }}>{h}</th>)}
+        <tr>
+          {headers.map((h, i) => (
+            <th key={i} className="th-base">{h}</th>
+          ))}
         </tr>
       </thead>
       <tbody>
-        {rows.length === 0 ? <tr><td colSpan={headers.length} style={{ padding: 32, textAlign: "center", color: C.textLight }}>{emptyMsg}</td></tr> :
-          rows.map((row, i) => <tr key={i} className="dynamic-row" style={{ borderBottom: `1px solid ${C.border}` }}>{row.map((cell, j) => <td key={j} style={{ padding: "14px", color: C.text }}>{cell}</td>)}</tr>)}
+        {rows.length === 0 ? (
+          <tr>
+            <td
+              colSpan={headers.length}
+              style={{
+                padding: '40px 16px', textAlign: 'center',
+                color: 'var(--color-text-light)', fontStyle: 'italic', fontSize: 13
+              }}
+            >
+              {emptyMsg}
+            </td>
+          </tr>
+        ) : (
+          rows.map((row, i) => (
+            <tr key={i} className="tr-base">
+              {row.map((cell, j) => (
+                <td key={j} className="td-base">{cell}</td>
+              ))}
+            </tr>
+          ))
+        )}
       </tbody>
     </table>
   </div>
 );
 
-  // ============================================================================
-  // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
-  // ============================================================================
+// ── SH (Section Header) ───────────────────────────────────────────────
 export const SH = ({ title, sub }) => (
-  <div className="no-print" style={{ marginBottom: 24 }}>
-    <h2 style={{ margin: 0, fontSize: 24, fontWeight: 700, color: C.text }}>{title}</h2>
-    {sub && <p style={{ margin: "6px 0 0", fontSize: 14, color: C.textMid }}>{sub}</p>}
+  <div className="no-print section-header fade-in">
+    <h2>{title}</h2>
+    {sub && <p>{sub}</p>}
   </div>
 );

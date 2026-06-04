@@ -92,6 +92,12 @@ export const ICON_PATHS = {
       <path d="M13.73 21a2 2 0 0 1-3.46 0" />
     </>
   ),
+  user: (
+    <>
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </>
+  ),
   users: (
     <>
       <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -398,6 +404,7 @@ export const roleColor = (r) =>
     admin_financier: C.gold,
     admin_secretariat: C.purple,
     super_admin: C.danger,
+    admin_national: C.white,
   }[r] || C.text);
 
   // ============================================================================

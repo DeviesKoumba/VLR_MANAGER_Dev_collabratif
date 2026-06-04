@@ -52,7 +52,7 @@ export const UserRecap = ({ utilisateur, offrandes, onResetWeek }) => {
       </div>
       {mine.length === 0
         ? <Card><p style={{ textAlign: "center", color: C.textLight, margin: 0 }}>Aucune offrande pour cette semaine.</p></Card>
-        : <Card><Tbl headers={["Jour", "Type", "Montant", "Date Cloud"]} rows={mine.map((o) => [o.jour, o.type, fmtM(o.montant), o.date])} /></Card>
+        : <Card><Tbl headers={["Jour", "Type", "Montant", "Dates"]} rows={mine.map((o) => [o.jour, o.type, fmtM(o.montant), o.date])} /></Card>
       }
     </div>
   );

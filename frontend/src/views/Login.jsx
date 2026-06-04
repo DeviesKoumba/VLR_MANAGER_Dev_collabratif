@@ -155,64 +155,124 @@ export const Login = ({ onAuthSuccess, onToast }) => {
 
   //  Rendu Visuel (JSX) : Construit l'interface utilisateur
   return (
-    <div style={{ minHeight: "100vh", background: `linear-gradient(135deg, ${C.navyDark} 0%, ${C.navy} 50%, ${C.navyLight} 100%)`, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-      <div style={{ width: "100%", maxWidth: 480 }}>
-        <div style={{ textAlign: "center", marginBottom: 32 }}>
-          <div style={{ display: "inline-flex", background: "rgba(255,255,255,0.1)", padding: 16, borderRadius: 20, marginBottom: 16 }}><Icon name="church" size={40} color={C.white} /></div>
-          <h1 style={{ color: C.white, fontSize: 32, fontWeight: 800, margin: 0 }}>VLR MANAGER </h1>
+    <div className="relative min-h-screen flex items-center justify-center p-6 overflow-hidden bg-navy-950">
+      {/* ── Background Immersif (Orbes + Logo Géant Flouté) ── */}
+      <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+        {/* Orbe Bleu */}
+        <div className="absolute -top-20 -left-20 w-[400px] h-[400px] rounded-full bg-navy-500 opacity-20 blur-[80px]" />
+        {/* Orbe Or */}
+        <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] rounded-full bg-gold-500 opacity-15 blur-[100px]" />
+        
+        {/* Logo géant en filigrane */}
+        <img 
+          src="/logo-vlr.png" 
+          alt="Fond" 
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] object-cover rounded-full opacity-[0.03] blur-[4px]" 
+        />
+      </div>
+
+      {/* ── Carte de Connexion (Glassmorphisme Fort) ── */}
+      <div className="relative z-10 w-full max-w-[440px] fade-in">
+        
+        {/* En-tête avec Vraie Image */}
+        <div className="text-center mb-8 flex flex-col items-center">
+          <div className="relative mb-6 flex items-center justify-center">
+            <div className="absolute inset-0 bg-gold-500 rounded-full blur-xl opacity-30 animate-pulse-slow"></div>
+            <div className="relative w-32 h-32 rounded-full overflow-hidden shadow-lg ring-2 ring-white/20">
+              <img 
+                src="/logo-vlr.png" 
+                alt="Logo VLR" 
+                className="w-full h-full object-cover scale-[1.15] -translate-x-[3%] translate-y-[2%]" 
+              />
+            </div>
+          </div>
+          <h1 className="text-4xl font-black text-white tracking-tighter drop-shadow-sm">VLR MANAGER</h1>
+          <p className="text-navy-200 mt-2 font-medium tracking-wide">Plateforme de Gestion QG</p>
         </div>
-        <div style={{ background: C.white, borderRadius: 16, padding: 32, boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
-          <h3 style={{ color: C.text, margin: "0 0 6px 0", fontSize: 18, fontWeight: 600 }}>{isSignUp ? "Créer un compte" : "Connexion"}</h3>
-          {errorDetails && <div style={{ background: C.dangerBg, color: C.danger, padding: "12px 16px", borderRadius: 8, fontSize: 13, fontWeight: 500, marginBottom: 20, border: `1px solid ${C.danger}30` }}><strong> Erreur :</strong> {errorDetails}</div>}
-          <form onSubmit={handleSubmit}>
+
+        {/* Formulaire Glassmorphism */}
+        <div className="glass-dark rounded-3xl p-8 shadow-glass-dark border-t border-l border-white/10 backdrop-blur-xl">
+          <h3 className="text-xl font-bold text-white mb-6">
+            {isSignUp ? "Créer un compte" : "Connexion"}
+          </h3>
+          
+          {errorDetails && (
+            <div className="bg-danger-600/20 text-danger-100 border border-danger-500/30 p-3.5 rounded-xl text-sm font-medium mb-6 anim-alert backdrop-blur-md">
+              <span className="font-bold text-danger-400">Erreur :</span> {errorDetails}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
             {isSignUp && (
               <>
                 {role !== "admin_national" && (
-                  <Sel label="Votre Quartier Général (QG)" value={qg} onChange={setQg} options={QG_LIST} required />
+                  <Sel label={<span className="text-navy-100">Votre QG</span>} value={qg} onChange={setQg} options={QG_LIST} required className="!mb-0" />
                 )}
-                <Inp label="Nom complet" value={nom} onChange={setNom} required placeholder="Ex: Devies KOUMBA" />
-                <Inp label="Numéro de Téléphone" value={phone} onChange={setPhone} placeholder="Ex: +212..." />
-                <Sel label="Votre Rôle" value={role} onChange={setRole} options={[{ value: "utilisateur", label: "Membre" }, { value: "baptise", label: "Baptisé(e)" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Admin QG" }, { value: "admin_national", label: "Admin National" }]} />
+                <Inp label={<span className="text-navy-100">Nom complet</span>} value={nom} onChange={setNom} required placeholder="Ex: Devies KOUMBA" className="!mb-0" />
+                <Inp label={<span className="text-navy-100">Téléphone</span>} value={phone} onChange={setPhone} placeholder="Ex: +212..." className="!mb-0" />
+                <Sel label={<span className="text-navy-100">Votre Rôle</span>} value={role} onChange={setRole} options={[{ value: "utilisateur", label: "Membre" }, { value: "baptise", label: "Baptisé(e)" }, { value: "berger", label: "Berger" }, { value: "admin_financier", label: "Admin Financier" }, { value: "admin_secretariat", label: "Admin Secrétariat" }, { value: "super_admin", label: "Admin QG" }, { value: "admin_national", label: "Admin National" }]} className="!mb-0" />
                 {role !== "utilisateur" && role !== "baptise" && (
                   <Inp
-                    label={`Code d'accès secret (${roleName(role)})`}
+                    label={<span className="text-navy-100">Code secret</span>}
                     value={secretCode}
                     onChange={setSecretCode}
                     type={showSecret ? "text" : "password"}
                     required
-                    placeholder="Entrez le code d'autorisation"
+                    placeholder="Autorisation"
+                    className="!mb-0"
                     suffix={
-                      <button type="button" onClick={() => setShowSecret(!showSecret)} style={{ background: "none", border: "none", color: C.textMid, cursor: "pointer", padding: 0 }}>
+                      <button type="button" onClick={() => setShowSecret(!showSecret)} className="text-navy-300 hover:text-white transition-colors">
                         <Icon name={showSecret ? "eyeOff" : "eye"} size={18} />
                       </button>
                     }
                   />
                 )}
                 {role === "berger" && (
-                  <Inp label="Nom de votre PGFC" value={groupe} onChange={setGroupe} required placeholder="Ex: PGFC 1" />
+                  <Inp label={<span className="text-navy-100">Nom PGFC</span>} value={groupe} onChange={setGroupe} required placeholder="Ex: PGFC 1" className="!mb-0" />
                 )}
               </>
             )}
-            <Inp label="Adresse Email" type="email" value={email} onChange={setEmail} required placeholder="nom@eglise.com" />
+            
+            <Inp 
+              label={<span className="text-navy-100">Adresse Email</span>} 
+              type="email" value={email} onChange={setEmail} required placeholder="nom@eglise.com" 
+              className="!mb-0" 
+            />
             <Inp
-              label="Mot de passe"
+              label={<span className="text-navy-100">Mot de passe</span>}
               type={showPwd ? "text" : "password"}
               value={password}
               onChange={setPassword}
               required
-              placeholder=""
+              placeholder="••••••••"
+              className="!mb-0"
               suffix={
-                <button type="button" onClick={() => setShowPwd(!showPwd)} style={{ background: "none", border: "none", color: C.textMid, cursor: "pointer", padding: 0 }}>
+                <button type="button" onClick={() => setShowPwd(!showPwd)} className="text-navy-300 hover:text-white transition-colors">
                   <Icon name={showPwd ? "eyeOff" : "eye"} size={18} />
                 </button>
               }
             />
-            <Btn type="submit" variant="primary" full disabled={loading}>{loading ? "Chargement..." : isSignUp ? "S'inscrire" : "Se connecter"}</Btn>
+            
+            <div className="pt-2">
+              <Btn type="submit" variant="gold" full disabled={loading} className="py-3 text-[15px]">
+                {loading ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <Icon name="loader" size={18} className="animate-spin" />
+                    Chargement...
+                  </span>
+                ) : isSignUp ? "S'inscrire" : "Se connecter"}
+              </Btn>
+            </div>
           </form>
-          <div style={{ textAlign: "center", marginTop: 20, fontSize: 14, color: C.textMid }}>
-            <span onClick={() => { setIsSignUp(!isSignUp); setErrorDetails(""); setLoading(false); setShowPwd(false); setShowSecret(false); }} style={{ color: C.navyLight, fontWeight: 600, cursor: "pointer", textDecoration: "underline" }}>
-              {isSignUp ? "Se connecter" : "Créer un compte"}
-            </span>
+
+          <div className="text-center mt-6 text-sm text-navy-300 font-medium">
+            <button 
+              type="button"
+              onClick={() => { setIsSignUp(!isSignUp); setErrorDetails(""); setLoading(false); setShowPwd(false); setShowSecret(false); }} 
+              className="hover:text-gold-400 transition-colors bg-transparent border-none cursor-pointer"
+            >
+              {isSignUp ? "Déjà un compte ? Se connecter" : "Créer un nouveau compte"}
+            </button>
           </div>
         </div>
       </div>

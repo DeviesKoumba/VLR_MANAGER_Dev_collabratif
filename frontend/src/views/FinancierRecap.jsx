@@ -23,7 +23,7 @@ import html2pdf from 'html2pdf.js';
   // ============================================================================
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
-export const FinancierRecap = ({ offrandes, period = "daily", onDelete, onEdit }) => {
+export const FinancierRecap = ({ offrandes, period = "daily", onDelete, onEdit, membres }) => {
   const today = new Date().toISOString().split("T")[0];
   const data = period === "daily" ? offrandes.filter((o) => o.date === today) : offrandes;
   //  Rendu Visuel (JSX) : Construit l'interface utilisateur
@@ -61,7 +61,11 @@ export const FinancierRecap = ({ offrandes, period = "daily", onDelete, onEdit }
                       )}
                     </td>
                     <td style={{ padding: "12px 8px", fontSize: 13, color: C.textMid }}>
-                      {o.adminEntry ? "Intendant" : "Membre"}<br />
+                      {(() => {
+                        const u = membres ? membres.find(m => m.id === o.userId) : null;
+                        return u ? roleName(u.role) : (o.adminEntry ? "Intendant" : "Membre");
+                      })()}
+                      <br />
                       <span style={{ fontSize: 11, color: C.textLight }}>({o.userName})</span>
                     </td>
                   <td style={{ padding: "12px 8px" }}>{o.jour}</td>

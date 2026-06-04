@@ -31,7 +31,7 @@ export const AdminNationalDash = ({ utilisateur, offrandes, evangelisations, mem
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: 16 }}>
-      <SH title="Administration Nationale" sub="Supervision globale des Quartiers Généraux" />
+      <SH title="Administration Nationale" sub="Supervision globale des QG" />
 
       {/* Barre de contrôle */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 16, background: C.white, padding: 16, borderRadius: 12, boxShadow: "0 4px 6px rgba(0,0,0,0.05)", alignItems: "center" }}>

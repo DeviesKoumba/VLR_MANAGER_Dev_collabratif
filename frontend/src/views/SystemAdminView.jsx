@@ -18,11 +18,6 @@ export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
   const [activeTab, setActiveTab] = useState("admins");
   const [showCodes, setShowCodes] = useState(false);
 
-  useEffect(() => {
-    fetchCodes();
-    fetchProfiles();
-  }, [utilisateur.qg]);
-
   const fetchCodes = async () => {
     const { data } = await supabase.from('access_codes').select('*').eq('qg', utilisateur.qg).order('id');
     if (data) setCodes(data);
@@ -32,6 +27,11 @@ export const SystemAdminView = ({ utilisateur, onToast, mode = "users" }) => {
     const { data } = await supabase.from('profiles').select('*').eq('qg', utilisateur.qg).order('created_at', { ascending: false });
     if (data) setProfiles(data);
   };
+
+  useEffect(() => {
+    fetchCodes();
+    fetchProfiles();
+  }, [utilisateur.qg]);
 
   const updateCode = async (id, newCode) => {
     setLoading(true);

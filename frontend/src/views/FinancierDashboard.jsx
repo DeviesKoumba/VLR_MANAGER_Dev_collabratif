@@ -23,7 +23,7 @@ import html2pdf from 'html2pdf.js';
   // ============================================================================
   // DÉFINITION DU COMPOSANT PRINCIPAL OU DE LA FONCTION EXPORTÉE
   // ============================================================================
-export const FinancierDashboard = ({ offrandes, onResetMonth }) => {
+export const FinancierDashboard = ({ offrandes, onResetMonth, membres }) => {
   //  État local (State) : Variables réactives de l'interface
   const [period, setPeriod] = useState("Semaine");
   const [showDetails, setShowDetails] = useState(false);
@@ -94,7 +94,11 @@ export const FinancierDashboard = ({ offrandes, onResetMonth }) => {
                         )}
                       </td>
                       <td style={{ padding: "12px 8px", fontSize: 13, color: C.textMid }}>
-                        {o.adminEntry ? "Intendant" : "Membre"}<br />
+                        {(() => {
+                          const u = membres ? membres.find(m => m.id === o.userId) : null;
+                          return u ? roleName(u.role) : (o.adminEntry ? "Intendant" : "Membre");
+                        })()}
+                        <br />
                         <span style={{ fontSize: 11, color: C.textLight }}>({o.userName})</span>
                       </td>
                       <td style={{ padding: "12px 8px" }}>{o.type}</td>

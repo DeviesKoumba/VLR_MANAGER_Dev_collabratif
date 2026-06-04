@@ -18,6 +18,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { supabase, C, QG_LIST, ICON_PATHS, Icon, getActiveWeek, WK, WEDNESDAY_TYPES, SUNDAY_TYPES, ALL_FINANCIAL_TYPES, DAYS, ADMIN_ROLES, safeJSONParse, fmtM, copyToClipboard, fallbackCopy, roleName, roleColor, NAV } from '../utils/constants';
 import { Card, StatCard, Btn, Inp, Sel, Tbl, SH } from '../components/ui';
+import { VlrLogo } from '../components/VlrLogo';
 import html2pdf from 'html2pdf.js';
 
   // ============================================================================
@@ -37,14 +38,21 @@ export const Sidebar = ({ utilisateur, vueActive, setVueActive, notifCount, onLo
     <div className="no-print" style={{ width: 260, minWidth: 260, flex: "0 0 260px", background: C.navyDark, display: "flex", flexDirection: "column", height: "100vh", overflowY: "auto", borderRight: `1px solid ${C.navy}`, position: estSurMobile ? "fixed" : "relative", left: estSurMobile ? (isOpen ? 0 : -260) : 0, top: 0, zIndex: 1000, transition: "left 0.3s ease-in-out" }}>
       <div style={{ padding: "24px 20px", borderBottom: "1px solid rgba(255,255,255,0.05)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{ background: "rgba(255,255,255,0.1)", padding: 8, borderRadius: 8 }}><Icon name="church" color={C.white} size={24} /></div>
-          <div><div style={{ color: C.white, fontWeight: 700, fontSize: 16, letterSpacing: 0.5 }}>VLR MANAGER</div><div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12 }}>QG {utilisateur.qg}</div></div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <VlrLogo size={38} />
+          </div>
+          <div>
+            <div style={{ color: C.white, fontWeight: 800, fontSize: 15, letterSpacing: -0.3, fontFamily: 'Inter, sans-serif' }}>VLR MANAGER</div>
+            <div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, fontWeight: 500, letterSpacing: 0.5, marginTop: 1 }}>QG {utilisateur.qg}</div>
+          </div>
         </div>
         {estSurMobile && <button onClick={() => setIsOpen(false)} style={{ background: "transparent", border: "none", color: C.white, padding: 4, cursor: "pointer" }}><Icon name="x" size={24} /></button>}
       </div>
         <div style={{ padding: "20px 16px 4px" }}>
           <div style={{ background: "rgba(255,255,255,0.04)", borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: roleColor(utilisateur.role) + "25", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: roleColor(utilisateur.role), fontSize: 14 }}>{utilisateur.initials || ""}</div>
+            <div style={{ width: 40, height: 40, borderRadius: 10, background: roleColor(utilisateur.role) + "25", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, color: roleColor(utilisateur.role), fontSize: 14 }}>
+              <Icon name="user" size={20} color={roleColor(utilisateur.role)} />
+            </div>
             <div style={{ overflow: "hidden" }}><div style={{ color: C.white, fontSize: 14, fontWeight: 600, whiteSpace: "nowrap", textOverflow: "ellipsis", overflow: "hidden" }}>{utilisateur.nom}</div><div style={{ color: "rgba(255,255,255,0.5)", fontSize: 12, marginTop: 2 }}>{roleName(utilisateur.role)}</div></div>
           </div>
           {utilisateur.role === "admin_national" && setSelectedQgAdmin && (
